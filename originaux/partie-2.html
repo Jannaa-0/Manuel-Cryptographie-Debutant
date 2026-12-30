@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Manuel d'initiation à la cryptographie – Partie 2</title>
+<style>
+@page{size:A4;margin:22mm 18mm;@bottom-center{content:"Manuel d'initiation à la cryptographie – page " counter(page);font-size:8.5pt;color:#888}}
+@page:first{@bottom-center{content:none}}
+body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:10.5pt;line-height:1.55;color:#222;max-width:820px;margin:auto;padding:0 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{color:#c8102e;font-size:21pt;border-bottom:3px solid #c8102e;padding-bottom:6px;page-break-before:always;margin-top:0}
+h2{color:#c8102e;font-size:14.5pt;margin-top:22px}
+h3{font-size:12pt;color:#333;margin-bottom:4px}
+.cover{text-align:center;padding-top:170px}
+.cover h1{border:none;font-size:30pt;page-break-before:avoid}
+.cover .sub{font-size:15pt;color:#555}
+.cover .meta{margin-top:120px;color:#777}
+.part{color:#888;text-transform:uppercase;letter-spacing:2px;font-size:9.5pt;margin:0}
+.box{border-left:5px solid;padding:8px 12px;margin:12px 0;border-radius:4px;page-break-inside:avoid}
+.box .t{display:block;font-weight:bold;margin-bottom:4px}
+.analogie{border-color:#2e7d32;background:#eef7ee}.analogie .t{color:#2e7d32}
+.retenir{border-color:#c8102e;background:#fdecee}.retenir .t{color:#c8102e}
+.piege{border-color:#ef6c00;background:#fff4e5}.piege .t{color:#ef6c00}
+.tp{border-color:#1565c0;background:#eaf2fc}.tp .t{color:#1565c0}
+.savoir{border-color:#6a1b9a;background:#f4ecf8}.savoir .t{color:#6a1b9a}
+table{border-collapse:collapse;width:100%;margin:10px 0;page-break-inside:avoid;font-size:9.5pt}
+th{background:#c8102e;color:#fff;padding:6px;text-align:left}
+td{border:1px solid #ddd;padding:6px;vertical-align:top}
+tr:nth-child(even) td{background:#fafafa}
+code{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:9pt;background:#f1f1f1;padding:1px 4px;border-radius:3px}
+pre{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:8.8pt;background:#1e1e1e;color:#e6e6e6;padding:10px;border-radius:4px;white-space:pre-wrap;page-break-inside:avoid}
+.small{font-size:9pt;color:#666}
+</style></head><body>
+
+<div class="cover">
+<p class="part">Cybersécurité – Niveau débutant</p>
+<h1>Manuel d'initiation<br>à la cryptographie</h1>
+<p class="sub">Comprendre comment on protège l'information,<br>du code de César jusqu'au HTTPS</p>
+<p class="meta">Partie 2 : Les fondations historiques<br>Chapitres 5 à 9<br>Version 2.0 – Décembre 2026</p>
+</div>
+
+<h1><span class="part">Partie 2 – Chapitre 5</span><br>Le chiffre de César et l'analyse fréquentielle</h1>
+<h2>5.1 Le principe : décaler l'alphabet</h2>
+<p>Selon l'historien romain Suétone, Jules César protégeait sa correspondance militaire en remplaçant chaque lettre par celle située <b>trois rangs plus loin</b> dans l'alphabet. C'est une <b>substitution monoalphabétique</b> : chaque lettre est toujours remplacée par la même autre lettre.</p>
+<pre>Clair   : A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+Chiffré : D E F G H I J K L M N O P Q R S T U V W X Y Z A B C   (clé k = 3)</pre>
+<p><b>Exemple</b> : <code>BONJOUR</code> devient <code>ERQMRXU</code>.</p>
+<p>Avec la numérotation A = 0 … Z = 25 vue au chapitre 4, la règle s'écrit simplement :</p>
+<ul><li>Chiffrer : <b>C = (M + k) mod 26</b></li><li>Déchiffrer : <b>M = (C − k) mod 26</b></li></ul>
+<div class="box analogie"><span class="t">Analogie : le disque de chiffrement</span>Imaginez deux disques en carton superposés, chacun portant l'alphabet sur son bord. En tournant le disque intérieur de 3 crans, chaque lettre extérieure fait face à sa lettre chiffrée. La clé, c'est simplement le nombre de crans.</div>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>Le <b>ROT13</b> est un César de clé 13. Comme 13 + 13 = 26, appliquer ROT13 deux fois redonne le texte d'origine. Il sert sur Internet à masquer la fin d'un film ou la réponse d'une devinette, jamais à protéger quoi que ce soit.</div>
+
+<h2>5.2 Première faiblesse : seulement 25 clés</h2>
+<p>Il n'existe que 25 décalages utiles (un décalage de 26 redonne le texte clair). Un attaquant peut tous les essayer : c'est une <b>attaque par force brute</b>, faisable à la main en quelques minutes.</p>
+<table><tr><th>Clé essayée</th><th>Résultat sur « ERQMRXU »</th></tr>
+<tr><td>k = 1</td><td>DQPLQWT (ne veut rien dire)</td></tr>
+<tr><td>k = 2</td><td>CPOKPVS (ne veut rien dire)</td></tr>
+<tr><td>k = 3</td><td><b>BONJOUR</b> : trouvé !</td></tr></table>
+
+<h2>5.3 Et si on mélangeait tout l'alphabet ?</h2>
+<p>Au lieu d'un simple décalage, on peut associer à chaque lettre n'importe quelle autre lettre (A→M, B→X, C→D…). Le nombre de clés possibles devient alors gigantesque : 26! (factorielle 26) ≈ <b>4 × 10<sup>26</sup></b>, plus que le nombre de clés d'un chiffrement de 88 bits. La force brute devient impossible.</p>
+<p>Et pourtant, ce chiffrement se casse en quelques minutes grâce à une idée géniale.</p>
+
+<h2>5.4 L'analyse fréquentielle</h2>
+<p>Au IX<sup>e</sup> siècle, le savant arabe <b>Al-Kindi</b> remarque que dans toute langue, certaines lettres sont beaucoup plus fréquentes que d'autres. En français :</p>
+<ul><li>le <b>E</b> est de loin la lettre la plus fréquente (environ 14 à 15 % des lettres d'un texte) ;</li>
+<li>viennent ensuite A, S, I, N, T, R, U (entre 6 et 8 % chacune) ;</li>
+<li>W, K, Y, Z sont très rares ;</li>
+<li>les groupes de deux lettres les plus courants sont ES, LE, DE, EN, RE ; les lettres doublées fréquentes sont SS, LL, EE, TT, MM.</li></ul>
+<p>Or une substitution monoalphabétique <b>conserve ces fréquences</b> : si le E devient H, alors H sera la lettre la plus fréquente du message chiffré.</p>
+<h3>La méthode en 4 étapes</h3>
+<ol><li>Compter combien de fois apparaît chaque lettre du message chiffré.</li>
+<li>Associer la lettre la plus fréquente au E, puis les suivantes à A, S, I, N, T…</li>
+<li>Repérer les petits mots (« LE », « DE », « ET », « UN ») et les lettres doublées pour confirmer.</li>
+<li>Compléter progressivement, comme une grille de mots croisés.</li></ol>
+<div class="box analogie"><span class="t">Analogie</span>Changer de vêtements ne change pas votre démarche. Un enquêteur peut vous reconnaître de loin à votre façon de marcher. La substitution change le « costume » des lettres, mais leur « démarche » (leur fréquence) reste la même.</div>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>En 1586, Marie Stuart, reine d'Écosse emprisonnée, correspondait en secret avec des conspirateurs grâce à un chiffre par substitution. Le cryptanalyste Thomas Phelippes le cassa par analyse fréquentielle. Les lettres déchiffrées servirent de preuve à son procès, et elle fut exécutée en 1587.</div>
+<div class="box tp"><span class="t">En pratique (Python)</span>
+<pre>def cesar(texte, k):
+    resultat = ""
+    for c in texte.upper():
+        if "A" &lt;= c &lt;= "Z":
+            resultat += chr((ord(c) - 65 + k) % 26 + 65)
+        else:
+            resultat += c
+    return resultat
+
+print(cesar("BONJOUR", 3))        # ERQMRXU
+for k in range(1, 26):            # force brute
+    print(k, cesar("ERQMRXU", -k))</pre></div>
+<div class="box retenir"><span class="t">À retenir</span>Un grand nombre de clés ne suffit pas : si le chiffré laisse passer des « traces » statistiques du texte clair, il peut être cassé. Un bon chiffrement doit produire un résultat qui ressemble à du pur hasard.</div>
+<p class="small">Exercices associés : série 5 (annexe C).</p>
+
+<h1><span class="part">Partie 2 – Chapitre 6</span><br>La transposition : mélanger plutôt que remplacer</h1>
+<h2>6.1 Le principe</h2>
+<p>Dans une <b>transposition</b>, les lettres ne changent pas : seul leur <b>ordre</b> est modifié. Le message chiffré est une anagramme du message clair.</p>
+<h2>6.2 La scytale spartiate</h2>
+<p>Les Spartiates enroulaient une bande de cuir en spirale autour d'un bâton (la scytale) et écrivaient le message dans la longueur. Une fois déroulée, la bande ne montrait qu'une suite de lettres en désordre. Seul un destinataire possédant un bâton <b>de même diamètre</b> (la clé) pouvait relire le message.</p>
+<h2>6.3 La transposition par colonnes</h2>
+<p><b>Exemple</b> : chiffrer <code>RENDEZ VOUS A MIDI</code> avec la clé <code>CIEL</code>.</p>
+<ol><li>On écrit le message en lignes sous la clé (4 colonnes), en complétant par des X.</li>
+<li>On numérote les colonnes selon l'ordre alphabétique des lettres de la clé : C = 1, E = 2, I = 3, L = 4.</li>
+<li>On lit les colonnes de haut en bas, dans l'ordre de ces numéros.</li></ol>
+<pre>Clé       :  C  I  E  L
+Ordre     :  1  3  2  4
+             R  E  N  D
+             E  Z  V  O
+             U  S  A  M
+             I  D  I  X
+
+Lecture : colonne C → REUI, colonne E → NVAI, colonne I → EZSD, colonne L → DOMX
+Chiffré : REUI NVAI EZSD DOMX</pre>
+<p><b>Pour déchiffrer</b>, le destinataire refait la grille vide, remplit les colonnes dans l'ordre de la clé, puis lit ligne par ligne.</p>
+<h2>6.4 Comment reconnaître une transposition ?</h2>
+<p>Puisque les lettres sont seulement déplacées, les fréquences sont <b>exactement celles du français</b> : beaucoup de E, de S, de A… Un cryptanalyste qui voit ça sait immédiatement qu'il a affaire à une transposition et non à une substitution. Il cherche alors à reconstituer l'ordre, comme on résout une anagramme.</p>
+<h2>6.5 La grande leçon : combiner les deux</h2>
+<p>En 1949, Claude Shannon a montré qu'un bon chiffrement doit apporter :</p>
+<ul><li>de la <b>confusion</b> (rendre la relation entre la clé et le chiffré la plus complexe possible), obtenue par des <b>substitutions</b> ;</li>
+<li>de la <b>diffusion</b> (chaque lettre du clair doit influencer une grande partie du chiffré), obtenue par des <b>transpositions</b> et des mélanges.</li></ul>
+<div class="box retenir"><span class="t">À retenir</span>Substitution et transposition sont les deux briques de base de toute la cryptographie. L'AES moderne n'est, au fond, qu'une alternance très soigneusement conçue de substitutions et de mélanges, répétée 10 à 14 fois.</div>
+<div class="box analogie"><span class="t">Analogie</span>Pour rendre un jeu de cartes imprévisible, on ne se contente pas de remplacer quelques cartes (substitution) ou de couper le paquet une fois (transposition) : on bat les cartes plusieurs fois. Chaque tour de mélange rend le résultat plus aléatoire.</div>
+<p class="small">Exercices associés : série 6 (annexe C).</p>
+
+<h1><span class="part">Partie 2 – Chapitre 7</span><br>Le chiffre de Vigenère et sa chute</h1>
+<h2>7.1 L'idée : changer de décalage à chaque lettre</h2>
+<p>Pour échapper à l'analyse fréquentielle, il faut qu'une même lettre claire ne donne pas toujours la même lettre chiffrée. C'est le principe de la <b>substitution polyalphabétique</b>. La méthode a d'abord été décrite par l'Italien Giovan Battista Bellaso en 1553, mais elle porte le nom du Français Blaise de Vigenère, qui la popularisa en 1586.</p>
+<p>On choisit un <b>mot-clé</b> que l'on répète sous le message. Chaque lettre de la clé indique le décalage à appliquer (A = 0, B = 1, C = 2…).</p>
+<h2>7.2 Un exemple pas à pas</h2>
+<p>Chiffrons <code>ATTAQUE</code> avec la clé <code>CIEL</code> :</p>
+<table><tr><th>Clair</th><td>A</td><td>T</td><td>T</td><td>A</td><td>Q</td><td>U</td><td>E</td></tr>
+<tr><th>Clé répétée</th><td>C</td><td>I</td><td>E</td><td>L</td><td>C</td><td>I</td><td>E</td></tr>
+<tr><th>Décalage</th><td>+2</td><td>+8</td><td>+4</td><td>+11</td><td>+2</td><td>+8</td><td>+4</td></tr>
+<tr><th>Chiffré</th><td><b>C</b></td><td><b>B</b></td><td><b>X</b></td><td><b>L</b></td><td><b>S</b></td><td><b>C</b></td><td><b>I</b></td></tr></table>
+<p>Résultat : <code>CBXLSCI</code>. Remarquez que les deux T du message sont devenus <b>B</b> et <b>X</b>, et que la lettre chiffrée C correspond une fois à A et une fois à U. Les fréquences sont « aplaties » : l'analyse fréquentielle directe ne fonctionne plus.</p>
+<div class="box analogie"><span class="t">Analogie</span>Vigenère, c'est comme si l'on utilisait plusieurs disques de César et qu'on changeait de disque à chaque lettre, selon un ordre fixé par le mot-clé.</div>
+<h2>7.3 Le carré de Vigenère</h2>
+<p>Pour chiffrer à la main, on utilisait un tableau de 26 lignes : chaque ligne est l'alphabet décalé d'un cran de plus que la précédente. On croise la colonne de la lettre claire avec la ligne de la lettre de clé, et on lit la lettre chiffrée à l'intersection. Aujourd'hui, l'outil CyberChef (fonctions « Vigenère Encode / Decode ») le fait instantanément.</p>
+<h2>7.4 Comment on l'a cassé</h2>
+<p>Surnommé « le chiffre indéchiffrable », Vigenère a résisté environ trois siècles. Il a été cassé par Charles Babbage vers 1854 (travaux non publiés), puis par l'officier prussien Friedrich Kasiski, qui publia la méthode en 1863. Sa faiblesse : <b>la clé se répète</b>.</p>
+<h3>Étape 1 : trouver la longueur de la clé (test de Kasiski)</h3>
+<p>Quand un même morceau de texte clair (par exemple « LES ») tombe deux fois sous le même morceau de clé, il produit deux fois le même morceau chiffré. On repère donc les séquences répétées dans le chiffré et on mesure la distance qui les sépare. La longueur de la clé est très probablement un <b>diviseur commun</b> de ces distances.</p>
+<h3>Étape 2 : découper et attaquer</h3>
+<p>Si la clé fait 4 lettres, les lettres n° 1, 5, 9, 13… ont toutes été décalées de la même façon : elles forment un simple <b>César</b>. Idem pour les lettres n° 2, 6, 10… On a donc 4 César entrelacés, chacun cassé par analyse fréquentielle.</p>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>Dans les années 1920, l'Américain William Friedman a mis au point l'<b>indice de coïncidence</b>, un calcul statistique qui estime la longueur de la clé sans même chercher les répétitions.</div>
+<div class="box retenir"><span class="t">À retenir</span>Une clé courte répétée laisse un motif que l'attaquant peut exploiter. Si la clé était <b>aussi longue que le message, totalement aléatoire et jamais réutilisée</b>, Vigenère deviendrait incassable : c'est le masque jetable (chapitre 9).</div>
+<p class="small">Exercices associés : série 7 (annexe C).</p>
+
+<h1><span class="part">Partie 2 – Chapitre 8</span><br>Enigma, Alan Turing et la naissance de l'informatique</h1>
+<h2>8.1 Une machine à chiffrer électromécanique</h2>
+<p>Brevetée en 1918 par l'ingénieur allemand Arthur Scherbius, la machine <b>Enigma</b> ressemble à une machine à écrire. Elle a été massivement utilisée par l'armée allemande pendant la Seconde Guerre mondiale. Ses éléments :</p>
+<ul><li><b>Un clavier</b> pour taper le message clair, et un <b>tableau lumineux</b> où s'allume la lettre chiffrée.</li>
+<li><b>Des rotors</b> (3 choisis parmi 5 dans l'armée de terre) : des disques câblés qui réalisent chacun une substitution. <b>Ils tournent à chaque frappe</b>, donc la substitution change à chaque lettre. C'est un Vigenère mécanique avec une période énorme.</li>
+<li><b>Un réflecteur</b> qui renvoie le courant à travers les rotors. Grâce à lui, la même machine, réglée pareil, sert à chiffrer et à déchiffrer.</li>
+<li><b>Un tableau de connexions</b> (10 câbles) qui échange des paires de lettres avant et après les rotors.</li></ul>
+<p>En combinant le choix et l'ordre des rotors, leurs positions de départ et les câbles, on obtient environ <b>1,6 × 10<sup>20</sup></b> réglages possibles. Les réglages du jour étaient distribués dans des carnets de clés mensuels.</p>
+<h2>8.2 Les failles</h2>
+<ul><li><b>Un défaut de conception</b> : à cause du réflecteur, <b>une lettre n'est jamais chiffrée en elle-même</b>. Un A ne devient jamais A. Cela permet d'éliminer d'innombrables hypothèses.</li>
+<li><b>Des habitudes humaines</b> : messages très répétitifs (bulletins météo contenant « WETTER », formules comme « rien à signaler »), clés de message mal choisies, répétées en début de message.</li>
+<li><b>L'espionnage</b> : l'Allemand Hans-Thilo Schmidt vendit des documents sur Enigma aux services secrets français du capitaine Gustave Bertrand, qui les partagèrent avec la Pologne.</li></ul>
+<h2>8.3 Les mathématiciens polonais</h2>
+<p>Dès 1932, <b>Marian Rejewski</b>, avec Jerzy Różycki et Henryk Zygalski, reconstitua le câblage des rotors grâce aux mathématiques, puis conçut une machine de recherche des clés, la « bomba ». En juillet 1939, quelques semaines avant l'invasion de la Pologne, ils transmirent tout leur savoir aux Français et aux Britanniques.</p>
+<h2>8.4 Bletchley Park et Alan Turing</h2>
+<p>Au manoir de Bletchley Park, en Angleterre, des milliers de personnes travaillèrent dans le secret absolu. <b>Alan Turing</b> et Gordon Welchman conçurent la <b>Bombe</b>, une machine électromécanique qui testait à toute vitesse les réglages compatibles avec un <b>mot probable</b> (un <i>crib</i>, comme « WETTER »). Pour casser un autre système allemand, le chiffre Lorenz, l'ingénieur Tommy Flowers construisit en 1944 <b>Colossus</b>, l'un des tout premiers calculateurs électroniques programmables.</p>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>Selon certains historiens, le travail de Bletchley Park aurait raccourci la guerre de jusqu'à deux ans. Turing est aussi considéré comme l'un des pères de l'informatique : dès 1936, il avait décrit la « machine de Turing », modèle théorique de tout ordinateur.</div>
+<h2>8.5 Les leçons d'Enigma</h2>
+<ul><li><b>Kerckhoffs avait raison</b> : des machines ont été capturées et le système a fini par être connu. Seuls les réglages (la clé) protégeaient encore les messages.</li>
+<li><b>L'humain est souvent le maillon faible</b> : procédures mal appliquées, messages prévisibles.</li>
+<li><b>L'attaque à texte clair connu</b> : deviner une partie du message aide énormément l'attaquant. Les algorithmes modernes doivent y résister.</li></ul>
+<div class="box retenir"><span class="t">À retenir</span>Enigma n'a pas été cassée par la seule force de calcul, mais par la combinaison d'un défaut de conception, d'erreurs humaines, d'espionnage et de mathématiques. C'est aussi à cette occasion qu'est née l'informatique moderne.</div>
+<p class="small">Exercices associés : série 8 (annexe C).</p>
+
+<h1><span class="part">Partie 2 – Chapitre 9</span><br>Le masque jetable : le seul chiffrement parfait</h1>
+<h2>9.1 Le principe</h2>
+<p>En 1917, l'ingénieur américain Gilbert Vernam propose de combiner (par XOR) chaque bit d'un message télégraphique avec un bit d'une bande de clé. Le major Joseph Mauborgne ajoute l'idée décisive : la clé doit être <b>aléatoire</b> et <b>ne servir qu'une seule fois</b>. C'est le <b>masque jetable</b> (<i>One-Time Pad</i>). En 1949, Claude Shannon démontre mathématiquement qu'il offre une <b>sécurité parfaite</b>.</p>
+<h2>9.2 Les quatre conditions obligatoires</h2>
+<ol><li>La clé est <b>aussi longue</b> que le message.</li><li>La clé est <b>vraiment aléatoire</b>.</li><li>La clé n'est <b>utilisée qu'une seule fois</b>, puis détruite.</li><li>La clé reste <b>secrète</b> (seuls l'émetteur et le destinataire la possèdent).</li></ol>
+<h2>9.3 Pourquoi est-il parfait ?</h2>
+<p>Chiffrons <code>OUI</code> avec la clé aléatoire <code>XQB</code> (addition des lettres modulo 26) : O + X = L, U + Q = K, I + B = J. Le chiffré est <code>LKJ</code>.</p>
+<p>Un espion intercepte <code>LKJ</code>. Mais avec la clé <code>YWW</code>, ce même chiffré se déchiffre en <code>NON</code> ! En fait, <b>chaque mot de 3 lettres</b> correspond à une clé possible. Sans la clé, le chiffré ne donne <b>aucune information</b> sur le message, à part sa longueur. Même avec une puissance de calcul infinie, impossible de choisir entre OUI et NON.</p>
+<div class="box analogie"><span class="t">Analogie</span>C'est comme un cadenas dont chaque combinaison ouvrirait une boîte différente, contenant à chaque fois un message plausible. Le cambrioleur ne peut pas savoir laquelle est la vraie.</div>
+<h2>9.4 Alors pourquoi ne l'utilise-t-on pas partout ?</h2>
+<ul><li>Pour chiffrer 1 To de données, il faut 1 To de clé véritablement aléatoire.</li>
+<li>Cette clé doit être transmise à l'avance au destinataire de façon sûre : on retombe sur le problème de la distribution des clés.</li>
+<li>Elle ne sert qu'une fois : il faut en produire et en distribuer sans cesse.</li></ul>
+<p>Il a donc été réservé à des usages extrêmes : la ligne directe Washington–Moscou (le fameux « téléphone rouge », en réalité un téléscripteur) à partir de 1963, ou les carnets de chiffrement des espions.</p>
+<h2>9.5 Le danger mortel : réutiliser la clé</h2>
+<p>Si la même clé K sert pour deux messages M1 et M2 (en XOR) :</p>
+<pre>C1 = M1 ⊕ K
+C2 = M2 ⊕ K
+C1 ⊕ C2 = M1 ⊕ K ⊕ M2 ⊕ K = M1 ⊕ M2      (la clé s'annule !)</pre>
+<p>L'attaquant obtient un mélange des deux messages clairs. En devinant un morceau de l'un, il retrouve directement le morceau correspondant de l'autre.</p>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>Pendant la Seconde Guerre mondiale, l'URSS, à court de matériel, réimprima certaines pages de ses masques jetables. Les services américains s'en aperçurent : le <b>projet Venona</b> permit de déchiffrer partiellement des milliers de messages et d'identifier des espions soviétiques aux États-Unis.</div>
+<h2>9.6 L'héritage du masque jetable</h2>
+<p>Les chiffrements par flot modernes (comme ChaCha20) s'en inspirent directement : une <b>petite clé</b> (256 bits) sert à générer un <b>long flux pseudo-aléatoire</b>, que l'on combine au message par XOR. Ce n'est plus une sécurité « parfaite » au sens mathématique, mais une sécurité <b>pratique</b>, hors de portée de tout attaquant réaliste.</p>
+<div class="box retenir"><span class="t">À retenir</span>Le masque jetable est incassable si les quatre conditions sont respectées, mais il est impraticable à grande échelle. Une clé de chiffrement par flot ne doit <b>jamais</b> être réutilisée avec le même paramètre de départ.</div>
+
+<h2>Récapitulatif de la partie 2</h2>
+<table><tr><th>Notion</th><th>L'idée en une phrase</th></tr>
+<tr><td>César</td><td>Décalage fixe de l'alphabet : 25 clés seulement, cassé par force brute</td></tr>
+<tr><td>Analyse fréquentielle</td><td>Les fréquences des lettres trahissent toute substitution monoalphabétique</td></tr>
+<tr><td>Transposition</td><td>On change l'ordre des lettres sans les remplacer ; fréquences inchangées</td></tr>
+<tr><td>Confusion et diffusion</td><td>Substitution + transposition répétées = base de tous les chiffrements modernes</td></tr>
+<tr><td>Vigenère</td><td>Décalage variable selon un mot-clé ; cassé car la clé se répète (Kasiski)</td></tr>
+<tr><td>Enigma</td><td>Machine à rotors cassée par un défaut de conception, des erreurs humaines et les mathématiques</td></tr>
+<tr><td>Masque jetable</td><td>Seul chiffrement parfait : clé aléatoire, aussi longue que le message, utilisée une seule fois</td></tr></table>
+<p class="small">Exercices associés : série 9 (annexe C). Prochaine étape : Partie 3 – La cryptographie moderne.</p>
+</body></html>

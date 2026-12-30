@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Manuel d'initiation à la cryptographie – Partie 1</title>
+<style>
+@page{size:A4;margin:22mm 18mm;@bottom-center{content:"Manuel d'initiation à la cryptographie – page " counter(page);font-size:8.5pt;color:#888}}
+@page:first{@bottom-center{content:none}}
+body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:10.5pt;line-height:1.55;color:#222;max-width:820px;margin:auto;padding:0 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{color:#c8102e;font-size:21pt;border-bottom:3px solid #c8102e;padding-bottom:6px;page-break-before:always;margin-top:0}
+h2{color:#c8102e;font-size:14.5pt;margin-top:22px}
+h3{font-size:12pt;color:#333;margin-bottom:4px}
+.cover{text-align:center;padding-top:170px}
+.cover h1{border:none;font-size:30pt;page-break-before:avoid}
+.cover .sub{font-size:15pt;color:#555}
+.cover .meta{margin-top:120px;color:#777}
+.part{color:#888;text-transform:uppercase;letter-spacing:2px;font-size:9.5pt;margin:0}
+.box{border-left:5px solid;padding:8px 12px;margin:12px 0;border-radius:4px;page-break-inside:avoid}
+.box .t{display:block;font-weight:bold;margin-bottom:4px}
+.analogie{border-color:#2e7d32;background:#eef7ee}.analogie .t{color:#2e7d32}
+.retenir{border-color:#c8102e;background:#fdecee}.retenir .t{color:#c8102e}
+.piege{border-color:#ef6c00;background:#fff4e5}.piege .t{color:#ef6c00}
+.tp{border-color:#1565c0;background:#eaf2fc}.tp .t{color:#1565c0}
+.savoir{border-color:#6a1b9a;background:#f4ecf8}.savoir .t{color:#6a1b9a}
+table{border-collapse:collapse;width:100%;margin:10px 0;page-break-inside:avoid;font-size:9.5pt}
+th{background:#c8102e;color:#fff;padding:6px;text-align:left}
+td{border:1px solid #ddd;padding:6px;vertical-align:top}
+tr:nth-child(even) td{background:#fafafa}
+code{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:9pt;background:#f1f1f1;padding:1px 4px;border-radius:3px}
+pre{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:8.8pt;background:#1e1e1e;color:#e6e6e6;padding:10px;border-radius:4px;white-space:pre-wrap;page-break-inside:avoid}
+.toc li{margin:2px 0}
+.small{font-size:9pt;color:#666}
+</style></head><body>
+
+<div class="cover">
+<p class="part">Cybersécurité – Niveau débutant</p>
+<h1>Manuel d'initiation<br>à la cryptographie</h1>
+<p class="sub">Comprendre comment on protège l'information,<br>du code de César jusqu'au HTTPS</p>
+<p class="meta">Partie 1 : Les bases<br>Version 2.0 – Décembre 2026</p>
+</div>
+
+<h1>Comment utiliser ce manuel</h1>
+<p>Ce manuel s'adresse à des <b>débutants complets</b>. Aucune connaissance préalable en mathématiques ou en sécurité n'est nécessaire : chaque notion est expliquée avec des mots simples, une image de la vie courante, puis un exemple concret sur ordinateur.</p>
+<h2>Les encadrés que vous allez rencontrer</h2>
+<div class="box analogie"><span class="t">Analogie</span>Une comparaison avec la vie quotidienne pour « sentir » l'idée avant de la comprendre techniquement.</div>
+<div class="box retenir"><span class="t">À retenir</span>L'essentiel à mémoriser. Si vous ne lisez qu'une chose par chapitre, lisez ces encadrés.</div>
+<div class="box piege"><span class="t">Attention, piège</span>Les erreurs classiques, celles que font même des professionnels.</div>
+<div class="box tp"><span class="t">En pratique</span>Des commandes à taper sur votre ordinateur (Linux, WSL ou PowerShell) pour voir la notion en action.</div>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>Une anecdote historique ou une information pour aller plus loin.</div>
+<h2>Les exercices</h2>
+<p>Tous les exercices sont regroupés dans le <b>cahier d'exercices</b> en fin de manuel (annexe C), et leurs <b>corrigés détaillés</b> dans l'annexe D. À la fin de chaque chapitre, un renvoi vous indique quels exercices faire. Conseil : cherchez vraiment avant de regarder le corrigé, c'est en se trompant qu'on apprend.</p>
+<h2>Les mathématiques</h2>
+<p>Le corps du manuel n'utilise que des opérations de base (additions, soustractions, restes de division). Pour les curieux, l'<b>annexe A</b> présente les petites mathématiques cachées derrière RSA et Diffie-Hellman, avec des nombres assez petits pour être calculés à la main.</p>
+<div class="box piege"><span class="t">Règle d'éthique</span>Les techniques présentées ici (décodage, cassage de mots de passe, analyse de trames) ne doivent être utilisées que sur <b>vos propres machines</b> ou dans un <b>environnement de TP autorisé</b>. En France, accéder ou se maintenir frauduleusement dans un système informatique est un délit (article 323-1 du Code pénal).</div>
+
+<h1>Sommaire</h1>
+<div class="toc">
+<p><b>Partie 1 – Les bases</b></p>
+<ol start="1"><li>Pourquoi la cryptographie ?</li><li>Le vocabulaire indispensable et les objectifs de sécurité</li><li>Le principe de Kerckhoffs : tout repose sur la clé</li><li>La boîte à outils : binaire, hexadécimal, Base64, XOR, modulo</li></ol>
+<p><b>Partie 2 – Les fondations historiques</b></p>
+<ol start="5"><li>Le chiffre de César et l'analyse fréquentielle</li><li>La transposition : mélanger plutôt que remplacer</li><li>Le chiffre de Vigenère et sa chute</li><li>Enigma, Alan Turing et la naissance de l'informatique</li><li>Le masque jetable : le seul chiffrement parfait</li></ol>
+<p><b>Partie 3 – La cryptographie moderne</b></p>
+<ol start="10"><li>Le chiffrement symétrique (AES, modes opératoires, ChaCha20)</li><li>Le chiffrement asymétrique (RSA, courbes elliptiques)</li><li>L'échange de clés Diffie-Hellman</li><li>Hachage, HMAC et stockage des mots de passe</li><li>Les signatures numériques</li><li>Le hasard en cryptographie</li></ol>
+<p><b>Partie 4 – La cryptographie en pratique</b></p>
+<ol start="16"><li>Certificats X.509 et PKI</li><li>TLS 1.3 et HTTPS pas à pas</li><li>SSH, VPN, Wi-Fi, chiffrement de disque et e-mail</li></ol>
+<p><b>Partie 5 – Attaques et avenir</b></p>
+<ol start="19"><li>Les grandes familles d'attaques</li><li>Bonnes pratiques et recommandations</li><li>L'ordinateur quantique et la cryptographie post-quantique</li></ol>
+<p><b>Annexes</b> – A. Petites mathématiques · B. TP guidés · C. Cahier d'exercices · D. Corrigés · E. Glossaire · F. Fiches mémo</p>
+</div>
+
+<h1><span class="part">Partie 1 – Chapitre 1</span><br>Pourquoi la cryptographie ?</h1>
+<h2>1.1 Une définition simple</h2>
+<p>Le mot <b>cryptographie</b> vient du grec <i>kryptos</i> (« caché ») et <i>graphein</i> (« écrire »). Littéralement : l'art de l'écriture cachée.</p>
+<p>Pendant des siècles, la cryptographie a servi à une seule chose : <b>empêcher un ennemi de lire un message</b>. Aujourd'hui, elle va beaucoup plus loin. Elle permet aussi :</p>
+<ul><li>de <b>prouver qu'un message n'a pas été modifié</b> en chemin ;</li><li>de <b>prouver qui a envoyé</b> un message ;</li><li>de <b>se mettre d'accord sur un secret</b> avec quelqu'un qu'on n'a jamais rencontré, à travers un réseau espionné.</li></ul>
+<div class="box retenir"><span class="t">À retenir</span>La cryptographie moderne, c'est l'ensemble des techniques mathématiques qui protègent l'information contre la lecture, la modification et l'usurpation d'identité.</div>
+
+<h2>1.2 Une journée ordinaire… pleine de cryptographie</h2>
+<p>Vous utilisez la cryptographie des dizaines de fois par jour sans le savoir :</p>
+<table><tr><th>Moment</th><th>Ce que vous faites</th><th>La cryptographie cachée derrière</th></tr>
+<tr><td>7 h 00</td><td>Vous déverrouillez votre smartphone</td><td>Le contenu du téléphone est chiffré : sans votre code, une personne qui vole le téléphone ne peut pas lire vos photos.</td></tr>
+<tr><td>7 h 30</td><td>Vous vous connectez au Wi-Fi de la maison</td><td>Le protocole WPA2 ou WPA3 chiffre les ondes radio pour que vos voisins ne puissent pas lire votre trafic.</td></tr>
+<tr><td>8 h 15</td><td>Vous consultez votre banque en ligne (cadenas dans le navigateur)</td><td>HTTPS (protocole TLS) chiffre la connexion et vérifie que vous parlez bien à votre banque.</td></tr>
+<tr><td>12 h 30</td><td>Vous payez sans contact à la cantine</td><td>La puce de la carte calcule un code unique pour chaque paiement : copier une transaction ne permet pas d'en refaire une.</td></tr>
+<tr><td>14 h 00</td><td>Vous vous connectez à un serveur en TP avec SSH</td><td>Le protocole SSH chiffre la session et vous authentifie avec des paires de clés.</td></tr>
+<tr><td>18 h 00</td><td>Vous envoyez un message sur WhatsApp ou Signal</td><td>Le chiffrement « de bout en bout » fait que même l'entreprise qui transporte le message ne peut pas le lire.</td></tr>
+<tr><td>22 h 00</td><td>Votre ordinateur installe une mise à jour</td><td>La mise à jour est signée numériquement par l'éditeur : le système refuse un logiciel modifié par un pirate.</td></tr></table>
+
+<h2>1.3 Les personnages de la cryptographie</h2>
+<p>Pour expliquer les échanges, les cryptographes du monde entier utilisent toujours les mêmes personnages. Vous les retrouverez dans tous les livres et cours :</p>
+<table><tr><th>Personnage</th><th>Rôle</th><th>Comportement</th></tr>
+<tr><td><b>Alice</b></td><td>L'émettrice</td><td>Elle veut envoyer un message à Bob.</td></tr>
+<tr><td><b>Bob</b></td><td>Le destinataire</td><td>Il veut recevoir le message d'Alice en toute sécurité.</td></tr>
+<tr><td><b>Ève</b></td><td>L'espionne passive (de l'anglais <i>eavesdropper</i>, « celle qui écoute aux portes »)</td><td>Elle écoute tout ce qui passe sur le réseau mais ne modifie rien.</td></tr>
+<tr><td><b>Mallory</b></td><td>L'attaquant actif (de <i>malicious</i>, « malveillant »)</td><td>Il intercepte, modifie, supprime des messages ou se fait passer pour quelqu'un d'autre.</td></tr>
+<tr><td><b>Trent</b></td><td>Le tiers de confiance (de <i>trusted</i>)</td><td>Une autorité que tout le monde croit, comme un notaire. En informatique : une autorité de certification.</td></tr></table>
+<div class="box analogie"><span class="t">Analogie</span>Ève, c'est la personne qui lit votre carte postale par-dessus l'épaule du facteur. Mallory, c'est celle qui ouvre votre lettre, change le montant du chèque et la referme.</div>
+
+<h2>1.4 Cryptographie, cryptanalyse, cryptologie… et stéganographie</h2>
+<ul><li><b>Cryptographie</b> : concevoir des méthodes pour protéger les messages (le métier de celui qui fabrique les serrures).</li>
+<li><b>Cryptanalyse</b> : chercher à casser ces méthodes (le métier du cambrioleur… ou de l'expert qui teste les serrures).</li>
+<li><b>Cryptologie</b> : la science qui regroupe les deux.</li>
+<li><b>Stéganographie</b> : <b>cacher l'existence même</b> du message (encre invisible, données dissimulées dans les pixels d'une image). Ce n'est pas de la cryptographie.</li></ul>
+<div class="box analogie"><span class="t">Analogie</span>La cryptographie, c'est un coffre-fort posé au milieu du salon : tout le monde le voit, mais personne ne peut l'ouvrir. La stéganographie, c'est une cachette sous le plancher : rien n'est verrouillé, mais personne ne sait qu'elle existe. Les deux peuvent se combiner.</div>
+
+<h2>1.5 Petite frise historique</h2>
+<table><tr><th>Époque</th><th>Événement</th></tr>
+<tr><td>Antiquité</td><td>Scytale spartiate (transposition), chiffre de César (substitution)</td></tr>
+<tr><td>IX<sup>e</sup> siècle</td><td>Le savant arabe Al-Kindi décrit l'analyse fréquentielle, première méthode de cryptanalyse</td></tr>
+<tr><td>1586</td><td>Blaise de Vigenère publie son <i>Traicté des chiffres</i></td></tr>
+<tr><td>1883</td><td>Auguste Kerckhoffs énonce ses principes de cryptographie militaire</td></tr>
+<tr><td>1918 – 1945</td><td>Invention de la machine Enigma, puis son cassage par les Polonais et les Britanniques</td></tr>
+<tr><td>1949</td><td>Claude Shannon pose les bases mathématiques de la cryptographie</td></tr>
+<tr><td>1976 – 1977</td><td>Diffie-Hellman, puis RSA : naissance de la cryptographie à clé publique. Le DES devient un standard.</td></tr>
+<tr><td>2001</td><td>L'AES devient le standard mondial de chiffrement</td></tr>
+<tr><td>2018</td><td>Publication de TLS 1.3, la version actuelle du protocole qui sécurise le web</td></tr>
+<tr><td>2024</td><td>Le NIST (organisme américain de normalisation) publie les premiers standards de cryptographie « post-quantique »</td></tr></table>
+<p class="small">Exercices associés : série 1 du cahier d'exercices (annexe C).</p>
+
+<h1><span class="part">Partie 1 – Chapitre 2</span><br>Le vocabulaire indispensable</h1>
+<h2>2.1 Les quatre ingrédients d'un chiffrement</h2>
+<ul><li><b>Le message clair</b> (<i>plaintext</i>) : le texte lisible d'origine. Exemple : <code>RDV 14H</code>.</li>
+<li><b>L'algorithme</b> : la méthode, la « recette » de transformation. Exemple : « décaler chaque lettre ».</li>
+<li><b>La clé</b> : le paramètre secret qui personnalise la recette. Exemple : « décaler de 3 ».</li>
+<li><b>Le message chiffré</b> (<i>ciphertext</i>, ou cryptogramme) : le résultat illisible. Exemple : <code>UGY 14K</code>.</li></ul>
+<pre>   Message clair ──► [ algorithme + clé ] ──► Message chiffré
+   "RDV 14H"              (César, +3)              "UGY 14K"
+
+   Message chiffré ──► [ algorithme + clé ] ──► Message clair</pre>
+<div class="box analogie"><span class="t">Analogie</span>Un cadenas à code. Le <b>modèle</b> du cadenas (l'algorithme) est vendu dans tous les magasins : tout le monde sait comment il fonctionne. Ce qui protège votre casier, c'est la <b>combinaison</b> (la clé), que vous seul connaissez.</div>
+
+<h2>2.2 Les bons mots… et les mauvais</h2>
+<table><tr><th>Terme</th><th>Signification</th><th>Faut-il la clé ?</th></tr>
+<tr><td><b>Chiffrer</b></td><td>Transformer un message clair en message chiffré</td><td>Oui</td></tr>
+<tr><td><b>Déchiffrer</b></td><td>Retrouver le message clair quand on est le destinataire légitime</td><td>Oui</td></tr>
+<tr><td><b>Décrypter</b></td><td>Retrouver le message clair <b>sans</b> connaître la clé, c'est-à-dire casser le chiffrement</td><td>Non (c'est tout le défi)</td></tr>
+<tr><td><b>Crypter</b></td><td>Mot à éviter : il voudrait dire « chiffrer sans clé », ce qui n'a pas de sens</td><td>-</td></tr>
+<tr><td><b>Encoder / décoder</b></td><td>Changer la façon de représenter l'information (Base64, binaire…), sans aucun secret</td><td>Non, il n'y a pas de clé</td></tr></table>
+<div class="box piege"><span class="t">Attention, piège</span>Les médias disent souvent « crypter » ou « décrypter l'actualité ». En cybersécurité, utilisez <b>chiffrer / déchiffrer</b>. Dire qu'un message est « crypté » trahit un manque de rigueur, notamment à un examen ou en entretien.</div>
+
+<h2>2.3 Encoder, chiffrer, hacher : trois choses différentes</h2>
+<p>C'est la confusion la plus fréquente chez les débutants, et elle peut être dangereuse.</p>
+<table><tr><th>Opération</th><th>But</th><th>Clé ?</th><th>Réversible ?</th><th>Exemples</th></tr>
+<tr><td><b>Encodage</b></td><td>Changer le format pour transporter ou stocker</td><td>Non</td><td>Oui, par <b>tout le monde</b></td><td>Base64, ASCII, encodage d'URL</td></tr>
+<tr><td><b>Chiffrement</b></td><td>Confidentialité</td><td>Oui</td><td>Oui, mais <b>seulement avec la clé</b></td><td>AES, RSA, ChaCha20</td></tr>
+<tr><td><b>Hachage</b></td><td>Empreinte, vérification d'intégrité</td><td>Non</td><td><b>Non</b>, c'est à sens unique</td><td>SHA-256, SHA-3</td></tr></table>
+<div class="box analogie"><span class="t">Analogie</span><b>Encoder</b>, c'est traduire un texte en morse : quiconque possède la table du morse le relit. <b>Chiffrer</b>, c'est enfermer le texte dans un coffre : il faut la clé. <b>Hacher</b>, c'est prendre l'empreinte digitale d'une personne : elle permet de reconnaître la personne, mais on ne peut pas reconstruire la personne à partir de l'empreinte.</div>
+<h3>Exemple concret : un mot de passe qui n'était pas protégé</h3>
+<p>Lors d'une capture réseau avec Wireshark sur un site en HTTP (sans le « S »), on voit passer l'en-tête suivant :</p>
+<pre>Authorization: Basic QWRtaW46UGFzc3dvcmQxMjM=</pre>
+<p>Ça a l'air illisible, et pourtant ce n'est que de l'<b>encodage Base64</b>, utilisé par l'authentification HTTP « Basic ». Une seule commande suffit pour le relire :</p>
+<pre>$ echo "QWRtaW46UGFzc3dvcmQxMjM=" | base64 -d
+Admin:Password123</pre>
+<div class="box retenir"><span class="t">À retenir</span>« Illisible pour un humain » ne veut pas dire « protégé ». Seul un chiffrement avec une clé secrète apporte la confidentialité. L'authentification HTTP Basic n'est acceptable qu'à l'intérieur d'une connexion HTTPS.</div>
+
+<h2>2.4 Les objectifs de la sécurité : le DIC (et le DICP)</h2>
+<p>En sécurité informatique, on évalue la protection d'une information selon trois critères, appelés <b>DIC</b> en français et <b>CIA</b> en anglais :</p>
+<table><tr><th>Critère</th><th>Question posée</th><th>Exemple d'atteinte</th><th>Moyens de protection</th></tr>
+<tr><td><b>D</b>isponibilité<br><i>(Availability)</i></td><td>L'information est-elle accessible quand on en a besoin ?</td><td>Serveur en panne, attaque par déni de service, rançongiciel</td><td>Redondance, sauvegardes, plan de reprise. La cryptographie aide peu ici.</td></tr>
+<tr><td><b>I</b>ntégrité<br><i>(Integrity)</i></td><td>L'information a-t-elle été modifiée sans autorisation ?</td><td>Un pirate change le RIB dans un e-mail de facture</td><td>Hachage, HMAC, signatures numériques</td></tr>
+<tr><td><b>C</b>onfidentialité<br><i>(Confidentiality)</i></td><td>Seules les personnes autorisées peuvent-elles la lire ?</td><td>Fuite d'un fichier clients</td><td>Chiffrement, contrôle d'accès</td></tr>
+<tr><td><b>P</b>reuve / Traçabilité</td><td>Peut-on prouver qui a fait quoi, et quand ?</td><td>Un employé nie avoir validé un virement</td><td>Journaux (logs), signatures, horodatage</td></tr></table>
+<p>Deux notions complètent ce tableau et reposent fortement sur la cryptographie :</p>
+<ul><li><b>Authenticité</b> : être sûr de l'identité de la personne ou de la machine avec qui l'on communique.</li>
+<li><b>Non-répudiation</b> : l'auteur d'une action ne peut pas nier l'avoir faite (comme une signature manuscrite devant notaire).</li></ul>
+<div class="box piege"><span class="t">Attention, piège</span>Dans « CIA », le A signifie <b>Availability</b> (disponibilité) et non « Authenticité ». C'est une erreur fréquente dans les copies et même dans certains supports de cours.</div>
+<div class="box analogie"><span class="t">Analogie : la lettre recommandée</span>
+<b>Confidentialité</b> = l'enveloppe opaque. <b>Intégrité</b> = le cachet de cire intact. <b>Authenticité</b> = la signature manuscrite que vous reconnaissez. <b>Non-répudiation</b> = l'accusé de réception signé. <b>Disponibilité</b> = la Poste qui fonctionne et livre à temps.</div>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>Les rançongiciels (<i>ransomware</i>) utilisent la cryptographie <b>contre</b> leurs victimes : ils chiffrent les fichiers avec une clé que seul l'attaquant possède. C'est une attaque contre la <b>disponibilité</b>, réalisée avec un outil qui sert normalement à la confidentialité.</div>
+<p class="small">Exercices associés : série 2 du cahier d'exercices (annexe C).</p>
+
+<h1><span class="part">Partie 1 – Chapitre 3</span><br>Le principe de Kerckhoffs : tout repose sur la clé</h1>
+<h2>3.1 Un principe vieux de 140 ans, toujours d'actualité</h2>
+<p>En 1883, Auguste Kerckhoffs, linguiste et cryptologue néerlandais qui enseignait en France, publie <i>La Cryptographie militaire</i>. Il y énonce plusieurs règles, dont une est devenue la loi fondamentale de la cryptographie moderne :</p>
+<div class="box retenir"><span class="t">Principe de Kerckhoffs</span>« Il faut qu'il n'exige pas le secret, et qu'il puisse sans inconvénient tomber entre les mains de l'ennemi. »<br>Autrement dit : <b>la sécurité d'un système de chiffrement doit reposer uniquement sur le secret de la clé, jamais sur le secret de la méthode.</b></div>
+<p>En 1949, Claude Shannon, le père de la théorie de l'information, l'a résumé en une phrase : <b>« L'ennemi connaît le système. »</b></p>
+<div class="box analogie"><span class="t">Analogie</span>Le fonctionnement d'une serrure de porte blindée est décrit dans des brevets publics. Les cambrioleurs le connaissent. Pourtant, votre porte reste sûre, parce qu'ils n'ont pas <b>votre</b> clé. Si un jour vous perdez la clé, vous changez le barillet, pas toute la porte.</div>
+
+<h2>3.2 Pourquoi la « sécurité par l'obscurité » est une mauvaise idée</h2>
+<p>La « sécurité par l'obscurité » consiste à compter sur le fait que personne ne connaît la méthode. Ça ne marche pas, pour trois raisons :</p>
+<ul><li><b>Les secrets finissent toujours par fuiter</b> : un employé qui part, un logiciel qu'on désassemble (rétro-ingénierie), un matériel qu'on démonte.</li>
+<li><b>Une méthode secrète n'a pas été vérifiée</b> par la communauté des experts. Ses défauts restent cachés… jusqu'au jour où un attaquant les découvre.</li>
+<li><b>Changer de clé est facile, changer d'algorithme est un cauchemar</b> : il faut mettre à jour des millions d'appareils.</li></ul>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>Le système de protection des DVD (CSS) reposait sur un algorithme secret. Il a été cassé en 1999 et le logiciel DeCSS s'est répandu sur Internet. De même, l'algorithme secret Crypto-1 des cartes sans contact MIFARE Classic, utilisées dans des transports et des badges d'accès, a été reconstitué puis cassé en 2008.</div>
+
+<h2>3.3 La conséquence : des algorithmes publics</h2>
+<p>Les algorithmes modernes sont <b>publiés en détail</b> et soumis aux attaques des meilleurs chercheurs du monde pendant des années avant d'être adoptés. Le meilleur exemple est l'<b>AES</b> : en 1997, l'organisme américain NIST a lancé un concours public international. Quinze algorithmes candidats ont été attaqués publiquement pendant trois ans. En 2000, c'est <b>Rijndael</b>, créé par deux chercheurs belges (Joan Daemen et Vincent Rijmen), qui a été retenu.</p>
+<div class="box retenir"><span class="t">À retenir</span>Un algorithme sérieux est <b>public et éprouvé</b>. Méfiez-vous de tout produit qui vante un « algorithme secret maison ultra-sécurisé » : c'est presque toujours mauvais signe.</div>
+
+<h2>3.4 Si tout repose sur la clé, sa taille compte</h2>
+<p>Une clé, c'est simplement un <b>grand nombre</b>, exprimé en bits. Si l'algorithme est bon, la seule attaque possible est d'essayer toutes les clés une par une : c'est l'<b>attaque par force brute</b>. Chaque bit ajouté à la clé <b>double</b> le nombre de possibilités.</p>
+<table><tr><th>Taille de clé</th><th>Nombre de clés possibles</th><th>Ce que ça représente</th></tr>
+<tr><td>8 bits</td><td>256</td><td>Se teste à la main en quelques minutes</td></tr>
+<tr><td>40 bits</td><td>≈ 1 100 milliards</td><td>Clés limitées à l'export dans les années 1990. Cassées en quelques heures à l'époque, en quelques secondes aujourd'hui.</td></tr>
+<tr><td>56 bits (DES)</td><td>≈ 72 millions de milliards</td><td>Cassé en 1998 par une machine spécialisée (« Deep Crack ») en environ 56 heures</td></tr>
+<tr><td>128 bits (AES-128)</td><td>≈ 3,4 × 10<sup>38</sup></td><td>Hors de portée de toute la puissance de calcul de la planète</td></tr>
+<tr><td>256 bits (AES-256)</td><td>≈ 1,2 × 10<sup>77</sup></td><td>Un nombre qui approche le nombre estimé d'atomes dans l'Univers observable (≈ 10<sup>80</sup>)</td></tr></table>
+<div class="box analogie"><span class="t">Pour se rendre compte</span>Imaginez un ordinateur imaginaire capable de tester <b>un milliard de milliards</b> de clés par seconde. Pour essayer toutes les clés d'AES-128, il lui faudrait environ <b>10 000 milliards d'années</b>, soit près de <b>800 fois l'âge de l'Univers</b>.</div>
+<div class="box piege"><span class="t">Attention, piège</span>Une clé de 128 bits n'est solide que si elle est vraiment <b>aléatoire</b>. Si elle est fabriquée à partir du mot de passe « 123456 », l'attaquant n'essaiera pas 2<sup>128</sup> clés : il essaiera les mots de passe les plus courants, et trouvera en une fraction de seconde. Nous y reviendrons aux chapitres 13 et 15.</div>
+<p class="small">Exercices associés : série 3 du cahier d'exercices (annexe C).</p>
+
+<h1><span class="part">Partie 1 – Chapitre 4</span><br>La boîte à outils du débutant</h1>
+<p>Les ordinateurs ne manipulent pas des lettres mais des nombres, et plus précisément des 0 et des 1. Ce chapitre donne les cinq outils dont vous aurez besoin dans tout le reste du manuel. Prenez votre temps, chaque outil reviendra souvent.</p>
+
+<h2>4.1 Le bit et l'octet</h2>
+<ul><li>Un <b>bit</b> est la plus petite unité d'information : il vaut 0 ou 1 (éteint ou allumé).</li>
+<li>Un <b>octet</b> (<i>byte</i> en anglais) est un groupe de <b>8 bits</b>. Il peut prendre 2<sup>8</sup> = <b>256 valeurs</b> différentes (de 0 à 255).</li></ul>
+<div class="box piege"><span class="t">Attention, piège</span>Un « b » minuscule désigne des bits, un « B » majuscule des octets (bytes). Une clé de 256 bits fait 32 octets. Une connexion à 100 Mb/s transfère environ 12,5 Mo par seconde.</div>
+
+<h2>4.2 Le binaire : compter avec deux chiffres</h2>
+<p>En décimal, chaque position vaut 10 fois plus que la précédente (unités, dizaines, centaines). En binaire, chaque position vaut <b>2 fois plus</b> :</p>
+<table><tr><th>Position</th><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr>
+<tr><th>13 en binaire</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><th>65 en binaire</th><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></table>
+<p><b>Méthode</b> : pour 13, on cherche quelles positions additionner : 8 + 4 + 1 = 13, donc <code>00001101</code>. Pour 65 : 64 + 1, donc <code>01000001</code>.</p>
+
+<h2>4.3 L'hexadécimal : le binaire en version compacte</h2>
+<p>Écrire de longues suites de 0 et de 1 est pénible. L'<b>hexadécimal</b> (base 16) utilise 16 symboles : <code>0 1 2 3 4 5 6 7 8 9 A B C D E F</code>, où A vaut 10, B vaut 11… et F vaut 15.</p>
+<ul><li>Un chiffre hexadécimal représente exactement <b>4 bits</b>.</li>
+<li>Un octet s'écrit donc toujours avec <b>2 chiffres hexadécimaux</b> : de <code>00</code> à <code>FF</code> (255).</li>
+<li>Exemple : 65 = 4 × 16 + 1 = <code>0x41</code> (le préfixe <code>0x</code> signale un nombre hexadécimal).</li></ul>
+<p>Vous croiserez l'hexadécimal partout en cryptographie : une empreinte SHA-256 s'affiche sous forme de 64 caractères hexadécimaux, les clés et les adresses MAC aussi.</p>
+
+<h2>4.4 ASCII et UTF-8 : transformer les lettres en nombres</h2>
+<p>Pour qu'un ordinateur manipule du texte, chaque caractère reçoit un numéro. La table <b>ASCII</b> fixe ces numéros pour les lettres non accentuées, les chiffres et la ponctuation :</p>
+<table><tr><th>Caractère</th><th>Décimal</th><th>Hexadécimal</th><th>Binaire</th></tr>
+<tr><td>A</td><td>65</td><td>41</td><td>01000001</td></tr>
+<tr><td>B</td><td>66</td><td>42</td><td>01000010</td></tr>
+<tr><td>Z</td><td>90</td><td>5A</td><td>01011010</td></tr>
+<tr><td>a</td><td>97</td><td>61</td><td>01100001</td></tr>
+<tr><td>0 (chiffre zéro)</td><td>48</td><td>30</td><td>00110000</td></tr>
+<tr><td>espace</td><td>32</td><td>20</td><td>00100000</td></tr></table>
+<p>Ainsi, le mot <code>CIEL</code> est stocké sous la forme des octets <code>43 49 45 4C</code>. Les caractères accentués utilisent l'encodage <b>UTF-8</b>, où ils occupent plusieurs octets : « é » s'écrit <code>C3 A9</code>.</p>
+<div class="box tp"><span class="t">En pratique</span>Afficher les octets d'un texte sous Linux (ou WSL) :
+<pre>$ echo -n "CIEL" | xxd
+00000000: 4349 454c                                CIEL</pre>
+L'option <code>-n</code> empêche <code>echo</code> d'ajouter un retour à la ligne, qui serait sinon compté comme un octet supplémentaire (<code>0a</code>).</div>
+
+<h2>4.5 Base64 : transporter des octets sous forme de texte</h2>
+<p>Certains canaux (e-mails, en-têtes HTTP, fichiers de configuration) ne supportent que du texte simple. Base64 permet d'y faire passer n'importe quelles données binaires (images, clés, certificats).</p>
+<p><b>Principe</b> : on prend les octets <b>par groupes de 3</b> (24 bits), on les redécoupe en <b>4 paquets de 6 bits</b>, et chaque paquet (valeur de 0 à 63) est remplacé par un des 64 caractères suivants : <code>A–Z</code> (0 à 25), <code>a–z</code> (26 à 51), <code>0–9</code> (52 à 61), <code>+</code> et <code>/</code>.</p>
+<pre>Texte     :    M          a          n
+ASCII     :    77         97         110
+Binaire   : 01001101   01100001   01101110
+Par 6 bits: 010011  010110  000101  101110
+Valeurs   :   19      22       5      46
+Base64    :   T       W        F      u      →  "TWFu"</pre>
+<p>Quand le nombre d'octets n'est pas un multiple de 3, on complète avec le signe <code>=</code> (<i>padding</i>) : « Ma » donne <code>TWE=</code> et « M » donne <code>TQ==</code>. Le signe <code>=</code> en fin de chaîne est un indice fréquent de Base64, mais il n'est pas toujours présent (« Man » n'en a pas).</p>
+<div class="box tp"><span class="t">En pratique</span>
+<pre># Linux / WSL
+$ echo -n "CIEL" | base64
+Q0lFTA==
+$ echo "Q0lFTA==" | base64 -d
+CIEL
+
+# Windows PowerShell
+PS> [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("CIEL"))
+Q0lFTA==</pre>
+L'outil en ligne gratuit <b>CyberChef</b> (développé par le GCHQ britannique) permet aussi de faire toutes ces conversions par glisser-déposer.</div>
+<div class="box retenir"><span class="t">À retenir</span>Base64 grossit les données d'environ un tiers (3 octets deviennent 4 caractères) et n'apporte <b>aucune sécurité</b>. C'est un format de transport, pas une protection.</div>
+
+<h2>4.6 Le XOR : l'opération préférée des cryptographes</h2>
+<p>Le <b>XOR</b> (« OU exclusif », noté ⊕) compare deux bits avec une règle très simple : <b>pareils → 0, différents → 1</b>.</p>
+<table><tr><th>A</th><th>B</th><th>A ⊕ B</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table>
+<div class="box analogie"><span class="t">Analogie</span>Voyez chaque bit de la clé comme un ordre donné au bit du message : <b>1 = « inverse-toi »</b>, <b>0 = « ne bouge pas »</b>. Si on donne deux fois le même ordre, on revient au point de départ : inverser deux fois, c'est ne rien faire.</div>
+<p>D'où la propriété magique : <b>(message ⊕ clé) ⊕ clé = message</b>. La même opération sert à chiffrer et à déchiffrer.</p>
+<pre>Message  "A"   : 01000001   (0x41)
+Clé            : 00101010   (0x2A)
+               ⊕ --------
+Chiffré        : 01101011   (0x6B, la lettre "k")
+
+Chiffré        : 01101011
+Clé            : 00101010
+               ⊕ --------
+Retour         : 01000001   → "A"</pre>
+<p>Le XOR est ultra-rapide pour un processeur et parfaitement réversible. On le retrouve au cœur de l'AES, de ChaCha20 et du masque jetable (chapitre 9).</p>
+<div class="box piege"><span class="t">Attention, piège</span>Réutiliser la même clé XOR pour deux messages différents est une faute grave : en combinant les deux messages chiffrés, la clé s'annule et l'attaquant obtient un mélange des deux messages clairs, souvent facile à démêler. Nous le verrons en détail au chapitre 9.</div>
+
+<h2>4.7 Le modulo : l'arithmétique de l'horloge</h2>
+<p>Quand il est 10 h et qu'on ajoute 5 heures, l'horloge n'affiche pas 15 mais 3 : elle « boucle » après 12. C'est exactement le <b>modulo</b>.</p>
+<ul><li><b>Définition</b> : « a mod n » est le <b>reste</b> de la division de a par n.</li>
+<li>15 mod 12 = 3 (15 = 1 × 12 + <b>3</b>)</li><li>17 mod 5 = 2 (17 = 3 × 5 + <b>2</b>)</li><li>27 mod 26 = 1</li></ul>
+<p>En cryptographie classique, on numérote les lettres de 0 à 25, et on calcule « modulo 26 » pour que Z soit suivi de A :</p>
+<table><tr><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td></tr>
+<tr><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+<tr><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr>
+<tr><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td></tr></table>
+<p><b>Exemple</b> : chiffrer <code>ZOO</code> en décalant de 3 :</p>
+<ul><li>Z = 25 → 25 + 3 = 28 → 28 mod 26 = 2 → <b>C</b></li><li>O = 14 → 14 + 3 = 17 → <b>R</b></li><li>O → <b>R</b></li></ul>
+<p>Résultat : <code>CRR</code>. Pour déchiffrer, on soustrait : C = 2 → 2 − 3 = −1. Un résultat négatif ? On ajoute 26 : −1 + 26 = 25 → <b>Z</b>.</p>
+<div class="box retenir"><span class="t">Astuce</span>Soustraire k modulo 26 revient à ajouter (26 − k). Déchiffrer un décalage de 3, c'est chiffrer avec un décalage de 23.</div>
+<p>Le modulo n'est pas qu'un jouet : RSA et Diffie-Hellman reposent entièrement sur des calculs modulo de très grands nombres (voir annexe A).</p>
+
+<h2>4.8 Un mot sur le hasard</h2>
+<p>Une clé doit être <b>imprévisible</b>. Or un ordinateur est une machine déterministe : il fait toujours la même chose dans les mêmes conditions. Les systèmes d'exploitation disposent donc de générateurs spéciaux, dits « cryptographiquement sûrs », qui récoltent de l'imprévu (mouvements de souris, timings du matériel, bruit électronique). Le chapitre 15 y est consacré.</p>
+<div class="box tp"><span class="t">En pratique</span>Générer 16 octets aléatoires (128 bits, la taille d'une clé AES-128) :
+<pre>$ openssl rand -hex 16
+3f9a1c0e7b52d84e6a0f2c91b7d3e548     (résultat différent à chaque fois)</pre></div>
+
+<h2>Récapitulatif de la partie 1</h2>
+<table><tr><th>Notion</th><th>L'idée en une phrase</th></tr>
+<tr><td>Cryptographie</td><td>Protéger l'information contre la lecture, la modification et l'usurpation</td></tr>
+<tr><td>Chiffrer / déchiffrer / décrypter</td><td>Avec la clé / avec la clé en tant que destinataire / sans la clé (cassage)</td></tr>
+<tr><td>Encodage</td><td>Changement de format, sans secret, réversible par tous</td></tr>
+<tr><td>DIC (CIA)</td><td>Disponibilité, Intégrité, Confidentialité (+ Preuve)</td></tr>
+<tr><td>Kerckhoffs</td><td>L'algorithme est public, seule la clé est secrète</td></tr>
+<tr><td>Taille de clé</td><td>Chaque bit en plus double le travail de l'attaquant</td></tr>
+<tr><td>Hexadécimal</td><td>1 octet = 2 chiffres de 00 à FF</td></tr>
+<tr><td>XOR</td><td>Pareils → 0, différents → 1 ; appliquer deux fois la même clé rend le message d'origine</td></tr>
+<tr><td>Modulo</td><td>Le reste de la division, l'arithmétique qui « boucle » comme une horloge</td></tr></table>
+<p class="small">Exercices associés : série 4 du cahier d'exercices (annexe C). Prochaine étape : Partie 2 – Les fondations historiques.</p>
+</body></html>

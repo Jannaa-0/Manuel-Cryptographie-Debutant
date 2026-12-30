@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Manuel d'initiation à la cryptographie – Partie 3</title>
+<style>
+@page{size:A4;margin:22mm 18mm;@bottom-center{content:"Manuel d'initiation à la cryptographie – page " counter(page);font-size:8.5pt;color:#888}}
+@page:first{@bottom-center{content:none}}
+body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:10.5pt;line-height:1.55;color:#222;max-width:820px;margin:auto;padding:0 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{color:#c8102e;font-size:21pt;border-bottom:3px solid #c8102e;padding-bottom:6px;page-break-before:always;margin-top:0}
+h2{color:#c8102e;font-size:14.5pt;margin-top:22px}
+h3{font-size:12pt;color:#333;margin-bottom:4px}
+.cover{text-align:center;padding-top:170px}
+.cover h1{border:none;font-size:30pt;page-break-before:avoid}
+.cover .sub{font-size:15pt;color:#555}
+.cover .meta{margin-top:120px;color:#777}
+.part{color:#888;text-transform:uppercase;letter-spacing:2px;font-size:9.5pt;margin:0}
+.box{border-left:5px solid;padding:8px 12px;margin:12px 0;border-radius:4px;page-break-inside:avoid}
+.box .t{display:block;font-weight:bold;margin-bottom:4px}
+.analogie{border-color:#2e7d32;background:#eef7ee}.analogie .t{color:#2e7d32}
+.retenir{border-color:#c8102e;background:#fdecee}.retenir .t{color:#c8102e}
+.piege{border-color:#ef6c00;background:#fff4e5}.piege .t{color:#ef6c00}
+.tp{border-color:#1565c0;background:#eaf2fc}.tp .t{color:#1565c0}
+.savoir{border-color:#6a1b9a;background:#f4ecf8}.savoir .t{color:#6a1b9a}
+table{border-collapse:collapse;width:100%;margin:10px 0;page-break-inside:avoid;font-size:9.5pt}
+th{background:#c8102e;color:#fff;padding:6px;text-align:left}
+td{border:1px solid #ddd;padding:6px;vertical-align:top}
+tr:nth-child(even) td{background:#fafafa}
+code{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:9pt;background:#f1f1f1;padding:1px 4px;border-radius:3px}
+pre{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:8.8pt;background:#1e1e1e;color:#e6e6e6;padding:10px;border-radius:4px;white-space:pre-wrap;page-break-inside:avoid}
+.small{font-size:9pt;color:#666}
+</style></head><body>
+
+<div class="cover">
+<p class="part">Cybersécurité – Niveau débutant</p>
+<h1>Manuel d'initiation<br>à la cryptographie</h1>
+<p class="sub">Comprendre comment on protège l'information,<br>du code de César jusqu'au HTTPS</p>
+<p class="meta">Partie 3 : La cryptographie moderne<br>Chapitres 10 à 15<br>Version 2.0 – Décembre 2026</p>
+</div>
+
+<h1><span class="part">Partie 3 – Chapitre 10</span><br>Le chiffrement symétrique</h1>
+<h2>10.1 Le principe : une seule clé partagée</h2>
+<p>En chiffrement symétrique, <b>la même clé</b> sert à chiffrer et à déchiffrer. Tous les chiffrements vus jusqu'ici (César, Vigenère, Enigma, masque jetable) sont symétriques.</p>
+<div class="box analogie"><span class="t">Analogie : le coffre à clé unique</span>Alice met son message dans un coffre, le ferme à clé et l'envoie à Bob. Pour l'ouvrir, Bob doit posséder un double exact de la même clé. Sans ce double, le coffre reste fermé.</div>
+<h2>10.2 Deux familles : par flot et par blocs</h2>
+<table><tr><th></th><th>Chiffrement par flot</th><th>Chiffrement par blocs</th></tr>
+<tr><td>Principe</td><td>Génère un flux de clé pseudo-aléatoire combiné au message par XOR, bit par bit</td><td>Découpe les données en blocs de taille fixe (128 bits pour AES) et transforme chaque bloc</td></tr>
+<tr><td>Image</td><td>Un robinet qui chiffre en continu</td><td>Une machine qui traite des colis de taille identique</td></tr>
+<tr><td>Exemples</td><td>ChaCha20 (moderne), RC4 (obsolète)</td><td>AES (moderne), DES et 3DES (obsolètes)</td></tr></table>
+<h2>10.3 AES : le standard mondial</h2>
+<p>L'<b>AES</b> (<i>Advanced Encryption Standard</i>) est issu du concours public présenté au chapitre 3 et normalisé en 2001. Il chiffre des blocs de <b>128 bits</b> (16 octets, rangés dans une grille de 4 × 4) avec une clé de <b>128, 192 ou 256 bits</b>.</p>
+<p>Le bloc subit une série de <b>tours</b> (10, 12 ou 14 selon la taille de la clé). Chaque tour enchaîne quatre opérations :</p>
+<table><tr><th>Opération</th><th>Ce qu'elle fait</th><th>Rôle (chapitre 6)</th></tr>
+<tr><td>SubBytes</td><td>Remplace chaque octet par un autre grâce à une table fixe</td><td>Substitution (confusion)</td></tr>
+<tr><td>ShiftRows</td><td>Décale les lignes de la grille</td><td>Transposition (diffusion)</td></tr>
+<tr><td>MixColumns</td><td>Mélange les octets de chaque colonne entre eux</td><td>Diffusion</td></tr>
+<tr><td>AddRoundKey</td><td>Combine le bloc par XOR avec une sous-clé dérivée de la clé principale</td><td>Injection du secret</td></tr></table>
+<div class="box analogie"><span class="t">Analogie : le pâtissier</span>Pétrir une pâte en y incorporant un colorant : on écrase, on plie, on tourne, on ajoute une goutte de colorant (la clé), et on recommence 10 fois. À la fin, impossible de séparer le colorant de la pâte… sauf pour celui qui connaît exactement la recette inverse et la quantité de colorant.</div>
+<p>Les processeurs modernes possèdent des instructions dédiées (AES-NI sur les processeurs x86) qui permettent de chiffrer plusieurs gigaoctets par seconde. L'AES est partout : Wi-Fi WPA2/WPA3, HTTPS, VPN, BitLocker, archives ZIP chiffrées, messageries.</p>
+<h2>10.4 Les ancêtres à ne plus utiliser</h2>
+<ul><li><b>DES</b> (1977) : clé de 56 bits, cassée par force brute dès 1998.</li>
+<li><b>3DES</b> : applique DES trois fois pour allonger la clé. Lent, il est désormais retiré des recommandations officielles.</li>
+<li><b>RC4</b> : chiffrement par flot autrefois utilisé dans le Wi-Fi WEP et le web. De nombreuses failles : il est interdit dans TLS depuis 2015.</li></ul>
+<h2>10.5 Les modes opératoires : comment enchaîner les blocs</h2>
+<p>Un message fait rarement exactement 16 octets. Le <b>mode opératoire</b> définit comment on applique l'AES à un message de plusieurs blocs. Ce choix est aussi important que l'algorithme lui-même.</p>
+<table><tr><th>Mode</th><th>Fonctionnement simplifié</th><th>Verdict</th></tr>
+<tr><td><b>ECB</b></td><td>Chaque bloc est chiffré indépendamment. Deux blocs clairs identiques donnent deux blocs chiffrés identiques.</td><td>À proscrire : les motifs restent visibles</td></tr>
+<tr><td><b>CBC</b></td><td>Chaque bloc est combiné (XOR) avec le bloc chiffré précédent avant chiffrement. Le premier bloc utilise un <b>vecteur d'initialisation (IV)</b> aléatoire.</td><td>Correct s'il est bien utilisé, mais n'assure pas l'intégrité. Il a été victime d'attaques dites « padding oracle ».</td></tr>
+<tr><td><b>CTR</b></td><td>On chiffre un compteur (1, 2, 3…) pour fabriquer un flux de clé, combiné au message par XOR : l'AES devient un chiffrement par flot.</td><td>Rapide, mais le compteur de départ (nonce) ne doit jamais être réutilisé</td></tr>
+<tr><td><b>GCM</b></td><td>CTR + calcul d'une <b>étiquette d'authentification</b> qui détecte toute modification</td><td><b>Recommandé</b> : confidentialité et intégrité en une seule opération</td></tr></table>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>L'exemple le plus célèbre du danger d'ECB est le « pingouin ECB » : une image de Tux, la mascotte de Linux, chiffrée en mode ECB, reste parfaitement reconnaissable. Seules les couleurs changent.</div>
+<p>Les modes comme GCM sont appelés <b>AEAD</b> (<i>Authenticated Encryption with Associated Data</i>) : ils chiffrent <b>et</b> garantissent que les données n'ont pas été modifiées. Si un seul bit du chiffré est altéré, le déchiffrement échoue au lieu de produire des données corrompues.</p>
+<div class="box piege"><span class="t">Attention, piège</span>Le nonce (ou l'IV) n'a pas besoin d'être secret, mais il doit être <b>unique</b> pour chaque message chiffré avec la même clé. Réutiliser un nonce en mode CTR ou GCM reproduit exactement l'erreur du masque jetable réutilisé (chapitre 9).</div>
+<h2>10.6 ChaCha20-Poly1305 : l'alternative moderne</h2>
+<p>Conçu par le cryptographe Daniel J. Bernstein, <b>ChaCha20</b> est un chiffrement par flot très rapide en logiciel, même sur un processeur sans accélération AES (smartphones d'entrée de gamme, objets connectés). Associé à <b>Poly1305</b>, qui vérifie l'intégrité, il forme un AEAD utilisé dans TLS 1.3, SSH et le VPN WireGuard.</p>
+<h2>10.7 Le talon d'Achille : la distribution des clés</h2>
+<p>Le symétrique est rapide, mais comment Alice transmet-elle la clé à Bob à travers un réseau espionné ? Et si chaque paire de personnes veut sa propre clé, il en faut <b>N × (N − 1) / 2</b> :</p>
+<table><tr><th>Nombre de personnes</th><td>2</td><td>10</td><td>100</td><td>1 000</td></tr>
+<tr><th>Nombre de clés secrètes</th><td>1</td><td>45</td><td>4 950</td><td>499 500</td></tr></table>
+<p>Ce casse-tête a conduit à l'invention de la cryptographie asymétrique.</p>
+<div class="box tp"><span class="t">En pratique : chiffrer un fichier avec OpenSSL</span>
+<pre>$ echo "Rendez-vous a 14h salle B12" > secret.txt
+$ openssl enc -aes-256-cbc -salt -pbkdf2 -in secret.txt -out secret.enc
+enter AES-256-CBC encryption password:
+$ cat secret.enc          # illisible
+$ openssl enc -d -aes-256-cbc -pbkdf2 -in secret.enc -out clair.txt</pre>
+L'option <code>-pbkdf2</code> transforme correctement votre mot de passe en clé. Sans elle, OpenSSL utilise une ancienne méthode faible et affiche un avertissement. L'outil en ligne de commande <code>openssl enc</code> ne propose pas le mode GCM, d'où l'utilisation de CBC pour ce TP.</div>
+<div class="box retenir"><span class="t">À retenir</span>Aujourd'hui : <b>AES-GCM</b> ou <b>ChaCha20-Poly1305</b>, avec des clés d'au moins 128 bits et un nonce unique par message. Jamais d'ECB, jamais de DES ni de RC4.</div>
+<p class="small">Exercices associés : série 10 (annexe C).</p>
+
+<h1><span class="part">Partie 3 – Chapitre 11</span><br>Le chiffrement asymétrique</h1>
+<h2>11.1 Une idée révolutionnaire</h2>
+<p>En 1976, Whitfield Diffie et Martin Hellman publient une idée qui paraît impossible : utiliser <b>deux clés différentes</b>, mathématiquement liées. L'une, <b>publique</b>, peut être donnée à tout le monde ; l'autre, <b>privée</b>, ne quitte jamais son propriétaire. En 1977, Ron Rivest, Adi Shamir et Leonard Adleman inventent <b>RSA</b>, le premier système pratique de ce type.</p>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>Les services britanniques (GCHQ) avaient découvert ces idées quelques années plus tôt : James Ellis eut l'intuition du concept, et Clifford Cocks trouva dès 1973 un système équivalent à RSA. Ces travaux, classés secret défense, n'ont été révélés qu'en 1997.</div>
+<h2>11.2 Deux analogies</h2>
+<div class="box analogie"><span class="t">La boîte aux lettres</span>La fente d'une boîte aux lettres (la <b>clé publique</b>) permet à n'importe qui d'y déposer du courrier. Mais seul le propriétaire, avec sa clé (la <b>clé privée</b>), peut ouvrir la boîte et lire les lettres.</div>
+<div class="box analogie"><span class="t">Les cadenas ouverts</span>Bob distribue à tout le monde des cadenas <b>ouverts</b> à son nom. Pour lui envoyer un secret, Alice met le message dans une boîte et la ferme avec un cadenas de Bob (il suffit d'appuyer). Une fois fermé, seul Bob, qui garde l'unique clé, peut l'ouvrir. Même Alice ne peut plus rouvrir la boîte !</div>
+<h2>11.3 La règle d'or : quelle clé pour quoi ?</h2>
+<table><tr><th>Objectif</th><th>L'émetteur utilise…</th><th>Le destinataire utilise…</th></tr>
+<tr><td><b>Confidentialité</b> (envoyer un secret à Bob)</td><td>la clé <b>publique de Bob</b></td><td>sa clé <b>privée</b> (Bob)</td></tr>
+<tr><td><b>Signature</b> (prouver qu'Alice est l'auteure)</td><td>sa clé <b>privée</b> (Alice)</td><td>la clé <b>publique d'Alice</b></td></tr></table>
+<div class="box piege"><span class="t">Attention, piège</span>La question classique : « Alice veut envoyer un fichier confidentiel à Charlie. Quelle clé utilise-t-elle ? » Réponse : la <b>clé publique de Charlie</b>, jamais la sienne. Moyen mnémotechnique : <b>on chiffre pour quelqu'un avec SA clé publique ; on signe avec SA PROPRE clé privée.</b></div>
+<h2>11.4 RSA : facile dans un sens, impossible dans l'autre</h2>
+<p>RSA repose sur une <b>fonction à sens unique avec trappe</b> :</p>
+<ul><li>multiplier deux grands nombres premiers est <b>facile</b> : 61 × 53 = 3 233 se calcule en quelques secondes ;</li>
+<li>retrouver ces deux nombres à partir du produit (la <b>factorisation</b>) est <b>très difficile</b> : pour 3 233, il faut déjà tâtonner ; pour un nombre de plus de 600 chiffres, c'est hors de portée de tous les ordinateurs actuels.</li></ul>
+<p>La clé publique contient le produit ; la clé privée se calcule grâce aux deux nombres premiers, que seul le propriétaire connaît. Le détail des calculs, avec un exemple faisable à la main, se trouve dans l'<b>annexe A</b>.</p>
+<p><b>Tailles de clé</b> : 2 048 bits minimum aujourd'hui ; 3 072 bits recommandés pour une protection au-delà de 2030. Le record public de factorisation (RSA-250, un nombre de 829 bits, en 2020) reste très loin de ces tailles.</p>
+<h2>11.5 Les courbes elliptiques (ECC)</h2>
+<p>La cryptographie sur <b>courbes elliptiques</b> repose sur un autre problème mathématique difficile. Son avantage : une sécurité équivalente avec des clés <b>beaucoup plus petites</b>, donc des calculs plus rapides et moins d'énergie consommée (idéal pour les smartphones et les cartes à puce).</p>
+<table><tr><th>Niveau de sécurité</th><th>Symétrique</th><th>RSA</th><th>Courbes elliptiques</th></tr>
+<tr><td>≈ 128 bits</td><td>AES-128</td><td>3 072 bits</td><td>256 bits</td></tr>
+<tr><td>≈ 192 bits</td><td>AES-192</td><td>7 680 bits</td><td>384 bits</td></tr>
+<tr><td>≈ 256 bits</td><td>AES-256</td><td>15 360 bits</td><td>512 bits</td></tr></table>
+<p>Noms à connaître : <b>Ed25519</b> (signatures, très utilisé pour les clés SSH), <b>X25519</b> (échange de clés), <b>P-256</b> (courbe normalisée par le NIST).</p>
+<h2>11.6 Le défaut : la lenteur. La solution : l'hybride</h2>
+<p>Les calculs asymétriques sont des centaines à des milliers de fois plus lents que l'AES. On ne chiffre donc jamais un gros fichier directement en RSA. On combine les deux :</p>
+<ol><li>On génère une <b>clé AES aléatoire</b> (la clé de session).</li><li>On chiffre le fichier avec cette clé AES (rapide).</li><li>On chiffre la petite clé AES avec la <b>clé publique</b> du destinataire (lent, mais ce n'est que 32 octets).</li></ol>
+<div class="box analogie"><span class="t">Analogie</span>On met le gros colis dans un coffre (AES), puis on glisse la petite clé du coffre dans la boîte aux lettres du destinataire (RSA).</div>
+<p>Autre avantage : avec N personnes, il suffit de <b>N paires de clés</b> (une par personne), au lieu de N × (N − 1) / 2 clés secrètes.</p>
+<div class="box tp"><span class="t">En pratique : générer une paire de clés et chiffrer</span>
+<pre>$ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out prive.pem
+$ openssl pkey -in prive.pem -pubout -out public.pem
+$ echo "Code du coffre : 4821" > msg.txt
+$ openssl pkeyutl -encrypt -pubin -inkey public.pem -in msg.txt -out msg.enc
+$ openssl pkeyutl -decrypt -inkey prive.pem -in msg.enc
+Code du coffre : 4821
+
+# Clé SSH moderne sur courbe elliptique
+$ ssh-keygen -t ed25519 -C "etudiant@ciel"</pre></div>
+<div class="box piege"><span class="t">Attention, piège</span>La clé privée ne doit <b>jamais</b> être envoyée, copiée sur une clé USB partagée ou déposée sur un dépôt Git. Sous Linux, protégez-la avec <code>chmod 600 prive.pem</code> et, si possible, avec une phrase de passe.</div>
+<div class="box retenir"><span class="t">À retenir</span>Asymétrique = deux clés. Publique pour chiffrer vers quelqu'un ou vérifier sa signature ; privée pour déchiffrer ou signer. Lent, donc utilisé pour échanger des clés et signer, pas pour chiffrer des gros volumes.</div>
+
+<h1><span class="part">Partie 3 – Chapitre 12</span><br>L'échange de clés Diffie-Hellman</h1>
+<h2>12.1 Le problème</h2>
+<p>Alice et Bob ne se sont jamais rencontrés. Ils veulent se mettre d'accord sur une clé AES secrète, mais tout ce qu'ils s'envoient est écouté par Ève. Est-ce possible ? Diffie et Hellman ont montré que oui.</p>
+<h2>12.2 L'analogie des pots de peinture</h2>
+<div class="box analogie"><span class="t">Analogie</span>
+<ol><li>Alice et Bob choisissent publiquement une couleur de départ : <b>jaune</b>. Ève la connaît.</li>
+<li>Chacun choisit en secret une couleur personnelle : <b>rouge</b> pour Alice, <b>bleu</b> pour Bob.</li>
+<li>Alice mélange jaune + rouge = <b>orange</b> et l'envoie à Bob. Bob mélange jaune + bleu = <b>vert</b> et l'envoie à Alice. Ève voit passer l'orange et le vert.</li>
+<li>Alice ajoute son rouge au vert reçu ; Bob ajoute son bleu à l'orange reçu. Tous deux obtiennent le <b>même brun</b> (jaune + rouge + bleu).</li>
+<li>Ève a vu jaune, orange et vert, mais il est impossible de « démélanger » une peinture pour en extraire le rouge ou le bleu.</li></ol></div>
+<h2>12.3 La version mathématique, en petits nombres</h2>
+<p>Les « couleurs » sont des nombres, et le « mélange » est une puissance modulo un nombre premier. Exemple avec des valeurs publiques p = 23 et g = 5 :</p>
+<table><tr><th></th><th>Alice</th><th>Bob</th></tr>
+<tr><td>Secret choisi</td><td>a = 6</td><td>b = 15</td></tr>
+<tr><td>Valeur envoyée (publique)</td><td>A = 5<sup>6</sup> mod 23 = <b>8</b></td><td>B = 5<sup>15</sup> mod 23 = <b>19</b></td></tr>
+<tr><td>Calcul du secret commun</td><td>19<sup>6</sup> mod 23 = <b>2</b></td><td>8<sup>15</sup> mod 23 = <b>2</b></td></tr></table>
+<p>Ève connaît 23, 5, 8 et 19. Pour trouver le secret, elle devrait retrouver 6 à partir de 8 (c'est le « problème du logarithme discret »), ce qui est infaisable avec des nombres de plusieurs centaines de chiffres. La version moderne sur courbes elliptiques s'appelle <b>ECDH</b> (par exemple X25519).</p>
+<h2>12.4 Le point faible : l'homme du milieu</h2>
+<p>Diffie-Hellman seul ne vérifie pas <b>avec qui</b> on échange. Mallory peut se placer entre Alice et Bob, faire un échange avec chacun et relayer les messages en les lisant au passage. C'est l'attaque de <b>l'homme du milieu</b> (<i>Man-in-the-Middle</i>, MITM). La parade : <b>authentifier</b> l'échange par une signature et un certificat (chapitres 14, 16 et 17).</p>
+<h2>12.5 Éphémère = confidentialité persistante</h2>
+<p>Si Alice et Bob refont un échange Diffie-Hellman <b>à chaque session</b> avec des secrets jetés ensuite (on parle de DHE ou d'ECDHE, le « E » final signifiant <i>éphémère</i>), alors même si la clé privée d'un serveur est volée plus tard, les conversations passées restent indéchiffrables. C'est la <b>confidentialité persistante</b> (<i>forward secrecy</i>), obligatoire dans TLS 1.3.</p>
+<div class="box piege"><span class="t">Attention, piège</span>Diffie-Hellman n'est <b>pas un algorithme de chiffrement</b> : il ne chiffre aucun message. Il sert uniquement à fabriquer un secret commun, qui deviendra ensuite une clé AES ou ChaCha20.</div>
+<div class="box retenir"><span class="t">À retenir</span>Diffie-Hellman = se mettre d'accord sur un secret à travers un canal espionné. À combiner obligatoirement avec une authentification pour éviter l'homme du milieu.</div>
+<p class="small">Exercices associés : série 11 (annexe C).</p>
+
+<h1><span class="part">Partie 3 – Chapitre 13</span><br>Hachage, HMAC et stockage des mots de passe</h1>
+<h2>13.1 Une empreinte numérique</h2>
+<p>Une <b>fonction de hachage</b> prend en entrée des données de n'importe quelle taille (un mot ou un film de 50 Go) et produit une <b>empreinte</b> (ou condensat, ou <i>hash</i>) de taille fixe : 256 bits pour SHA-256, soit 64 caractères hexadécimaux.</p>
+<div class="box analogie"><span class="t">Analogie</span>Une empreinte digitale identifie une personne, mais ne permet pas de reconstruire la personne. De même, un hachoir à viande transforme un steak en viande hachée, mais personne ne peut reconstituer le steak d'origine.</div>
+<h2>13.2 Les propriétés indispensables</h2>
+<table><tr><th>Propriété</th><th>Explication simple</th></tr>
+<tr><td>Déterministe</td><td>Les mêmes données donnent toujours la même empreinte</td></tr>
+<tr><td>Taille fixe</td><td>L'empreinte a toujours la même longueur, quelle que soit l'entrée</td></tr>
+<tr><td>Rapide</td><td>Le calcul se fait très vite (on verra que c'est un problème pour les mots de passe)</td></tr>
+<tr><td>Sens unique</td><td>Impossible en pratique de retrouver les données à partir de l'empreinte</td></tr>
+<tr><td>Résistance aux collisions</td><td>Impossible en pratique de trouver deux données différentes avec la même empreinte</td></tr>
+<tr><td>Effet avalanche</td><td>Changer un seul bit de l'entrée change environ la moitié des bits de l'empreinte</td></tr></table>
+<p><b>Effet avalanche</b> : une seule majuscule change tout.</p>
+<pre>SHA-256("Bonjour") = 9172e8eec99f144f72eca9a568759580edadb2cfd154857f07e657569493bc44
+SHA-256("bonjour") = 2cb4b1431b84ec15d35ed83bb927e27e8967d75f4bcd9cc4b25c8d879ae23e18</pre>
+<h2>13.3 Le paradoxe des anniversaires</h2>
+<p>Dans une classe de seulement <b>23 élèves</b>, il y a plus de 50 % de chances que deux d'entre eux soient nés le même jour. C'est contre-intuitif : on compare toutes les paires, et il y en a beaucoup. Pour les empreintes, c'est pareil : pour une empreinte de n bits, on trouve une collision après environ 2<sup>n/2</sup> essais. SHA-256 offre donc une résistance aux collisions de 2<sup>128</sup>, ce qui reste hors de portée.</p>
+<h2>13.4 Les fonctions de hachage à connaître</h2>
+<table><tr><th>Fonction</th><th>Taille</th><th>Statut</th></tr>
+<tr><td>MD5</td><td>128 bits</td><td><b>Cassée</b> : collisions trouvées en 2004. Le logiciel espion Flame l'a exploitée en 2012 pour fabriquer un faux certificat.</td></tr>
+<tr><td>SHA-1</td><td>160 bits</td><td><b>Cassée</b> : première collision publique en 2017 (attaque « SHAttered »)</td></tr>
+<tr><td>SHA-256 / SHA-512 (famille SHA-2)</td><td>256 / 512 bits</td><td><b>Recommandées</b></td></tr>
+<tr><td>SHA-3</td><td>224 à 512 bits</td><td><b>Recommandée</b> (normalisée en 2015, conception totalement différente de SHA-2)</td></tr>
+<tr><td>BLAKE2 / BLAKE3</td><td>variable</td><td>Sûres et très rapides</td></tr></table>
+<h2>13.5 À quoi ça sert ?</h2>
+<ul><li><b>Vérifier un téléchargement</b> : l'éditeur publie l'empreinte du fichier ; vous la recalculez et vous comparez.</li>
+<li><b>Détecter des modifications</b> sur un serveur (outils de contrôle d'intégrité comme AIDE).</li>
+<li><b>Investigation numérique</b> : prouver qu'une copie de disque est identique à l'original.</li>
+<li><b>Signatures numériques</b> (chapitre 14), Git, blockchains, déduplication de fichiers.</li></ul>
+<h2>13.6 HMAC : un hachage avec une clé secrète</h2>
+<p>Un simple hachage ne protège pas contre Mallory : il peut modifier le message <b>et</b> recalculer l'empreinte. Le <b>HMAC</b> mélange le message avec une <b>clé secrète partagée</b> avant de hacher. Sans la clé, impossible de produire un HMAC valide.</p>
+<div class="box analogie"><span class="t">Analogie</span>Un hash, c'est une étiquette « contenu vérifié » que n'importe qui peut imprimer. Un HMAC, c'est un cachet de cire apposé avec un sceau que seuls Alice et Bob possèdent.</div>
+<p>On trouve des HMAC dans les API web (signature des requêtes, jetons JWT de type HS256), dans IPsec ou TLS. Limite : comme la clé est partagée, Bob pourrait lui aussi avoir fabriqué le HMAC. Il n'y a donc <b>pas de non-répudiation</b> (voir la signature au chapitre 14).</p>
+<h2>13.7 Stocker les mots de passe : du pire au meilleur</h2>
+<table><tr><th>Méthode</th><th>Problème</th><th>Verdict</th></tr>
+<tr><td>En clair</td><td>Une fuite de la base = tous les mots de passe exposés</td><td>Catastrophique</td></tr>
+<tr><td>Chiffrés</td><td>Si la clé est volée avec la base, tout est déchiffré</td><td>Mauvais</td></tr>
+<tr><td>Hash rapide (MD5, SHA-256)</td><td>Tables précalculées (« tables arc-en-ciel ») ; une carte graphique teste des milliards de SHA-256 par seconde ; deux utilisateurs ayant le même mot de passe ont le même hash</td><td>Insuffisant</td></tr>
+<tr><td>Hash rapide + sel</td><td>Supprime les tables précalculées, mais reste trop rapide</td><td>Insuffisant</td></tr>
+<tr><td><b>Fonction lente + sel</b> (Argon2id, bcrypt, scrypt, PBKDF2)</td><td>Chaque essai coûte cher en temps et en mémoire</td><td><b>Recommandé</b></td></tr></table>
+<p>Le <b>sel</b> est une valeur aléatoire, différente pour chaque utilisateur, stockée en clair à côté de l'empreinte. Ainsi, deux personnes ayant le mot de passe « Soleil2026 » auront des empreintes totalement différentes, et les tables précalculées deviennent inutiles.</p>
+<p>Les fonctions <b>lentes</b> sont réglées pour prendre, par exemple, un dixième de seconde par calcul : c'est imperceptible pour un utilisateur qui se connecte, mais énorme pour un attaquant qui veut tester des milliards de mots de passe.</p>
+<div class="box tp"><span class="t">En pratique</span>
+<pre>$ echo -n "Bonjour" | sha256sum
+9172e8eec99f144f72eca9a568759580edadb2cfd154857f07e657569493bc44  -
+
+$ sha256sum image.iso > image.iso.sha256     # créer l'empreinte
+$ sha256sum -c image.iso.sha256              # vérifier
+image.iso: OK
+
+# Windows PowerShell
+PS> Get-FileHash .\image.iso -Algorithm SHA256
+
+# Sous Linux, /etc/shadow stocke des mots de passe hachés et salés :
+#   $y$ = yescrypt (récent), $6$ = SHA-512-crypt (ancien)</pre></div>
+<div class="box piege"><span class="t">Attention, piège</span>« SHA-256 pour stocker les mots de passe » est une réponse fausse, même si on la rencontre encore souvent. SHA-256 est parfait pour vérifier l'intégrité d'un fichier, mais beaucoup trop rapide pour protéger un mot de passe.</div>
+<div class="box retenir"><span class="t">À retenir</span>Intégrité d'un fichier : SHA-256. Intégrité et authenticité avec une clé partagée : HMAC. Mots de passe : Argon2id (ou bcrypt), toujours avec un sel.</div>
+
+<h1><span class="part">Partie 3 – Chapitre 14</span><br>Les signatures numériques</h1>
+<h2>14.1 Ce que garantit une signature</h2>
+<p>Une signature numérique apporte trois garanties à la fois : l'<b>intégrité</b> (le document n'a pas été modifié), l'<b>authenticité</b> (il vient bien de l'auteur annoncé) et la <b>non-répudiation</b> (l'auteur ne peut pas nier l'avoir signé).</p>
+<h2>14.2 Comment ça marche</h2>
+<pre>SIGNATURE (par Alice)
+  Document ──► SHA-256 ──► empreinte ──► [ opération avec la clé PRIVÉE d'Alice ] ──► signature
+  Alice envoie : document + signature
+
+VÉRIFICATION (par n'importe qui)
+  1. Recalculer l'empreinte du document reçu
+  2. Vérifier la signature avec la clé PUBLIQUE d'Alice
+  3. Correspondance ? → document intact et signé par Alice
+     Différence ?     → document modifié ou faux signataire</pre>
+<div class="box piege"><span class="t">Précision importante</span>On explique souvent que « signer = chiffrer l'empreinte avec sa clé privée ». C'est une bonne image pour RSA, mais elle est inexacte en général : les signatures sur courbes elliptiques (ECDSA, Ed25519) utilisent d'autres calculs. Retenez plutôt : <b>on signe avec sa clé privée, on vérifie avec la clé publique</b>.</div>
+<h2>14.3 Signature ou HMAC ?</h2>
+<table><tr><th></th><th>HMAC</th><th>Signature numérique</th></tr>
+<tr><td>Clé(s)</td><td>Une clé secrète partagée</td><td>Clé privée (signer) et clé publique (vérifier)</td></tr>
+<tr><td>Qui peut vérifier ?</td><td>Seulement ceux qui ont la clé secrète</td><td>Tout le monde</td></tr>
+<tr><td>Non-répudiation</td><td>Non</td><td><b>Oui</b></td></tr>
+<tr><td>Vitesse</td><td>Très rapide</td><td>Plus lente</td></tr></table>
+<h2>14.4 Où rencontre-t-on des signatures ?</h2>
+<ul><li>Mises à jour de Windows, Linux, Android et iOS ; applications des magasins d'applications ; pilotes matériels.</li>
+<li><b>Secure Boot</b> : l'ordinateur vérifie la signature du système avant de démarrer.</li>
+<li>Certificats X.509 (chapitre 16), e-mails signés, documents PDF signés, blockchains.</li>
+<li>En Europe, le règlement <b>eIDAS</b> donne à la signature électronique qualifiée la même valeur juridique qu'une signature manuscrite.</li></ul>
+<div class="box piege"><span class="t">Attention, piège</span>Une signature prouve qu'on a utilisé <b>la clé privée</b>, pas qui était devant le clavier. Si la clé est volée, le voleur signe à votre place. D'où l'intérêt de la stocker dans une carte à puce, un jeton USB ou un HSM (boîtier matériel sécurisé).</div>
+<div class="box tp"><span class="t">En pratique</span>
+<pre>$ openssl dgst -sha256 -sign prive.pem -out signature.bin contrat.txt
+$ openssl dgst -sha256 -verify public.pem -signature signature.bin contrat.txt
+Verified OK
+# Modifiez une lettre de contrat.txt et relancez la vérification :
+Verification failure</pre></div>
+<div class="box retenir"><span class="t">À retenir</span>Signer = clé privée de l'émetteur. Vérifier = clé publique de l'émetteur. La signature apporte intégrité, authenticité et non-répudiation.</div>
+
+<h1><span class="part">Partie 3 – Chapitre 15</span><br>Le hasard en cryptographie</h1>
+<h2>15.1 Pourquoi le hasard est vital</h2>
+<p>Clés, vecteurs d'initialisation, nonces, sels, mots de passe générés, secrets Diffie-Hellman : tout repose sur des nombres <b>imprévisibles</b>. Si l'attaquant peut deviner le « hasard », toute la sécurité s'effondre, quel que soit l'algorithme.</p>
+<h2>15.2 Vrai hasard et pseudo-hasard</h2>
+<ul><li>Le <b>vrai hasard</b> provient de phénomènes physiques : bruit électronique, désintégration radioactive, mouvements imprévisibles.</li>
+<li>Un <b>générateur pseudo-aléatoire</b> (PRNG) est un calcul qui produit une suite de nombres d'apparence aléatoire à partir d'une valeur de départ, la <b>graine</b> (<i>seed</i>). Même graine = même suite.</li></ul>
+<div class="box analogie"><span class="t">Analogie</span>Un générateur pseudo-aléatoire, c'est un énorme livre rempli de nombres. Si vous ouvrez toujours le livre à la même page, vous lirez toujours les mêmes nombres. Quelqu'un qui devine la page devine toute la suite.</div>
+<h2>15.3 Les générateurs cryptographiquement sûrs</h2>
+<p>Un <b>CSPRNG</b> est un générateur conçu pour que personne ne puisse prédire les nombres suivants, même en ayant observé les précédents. Il est alimenté en permanence par des sources physiques d'imprévu.</p>
+<table><tr><th>Environnement</th><th>À utiliser</th><th>À ne pas utiliser en sécurité</th></tr>
+<tr><td>Linux</td><td><code>/dev/urandom</code>, <code>getrandom()</code></td><td>-</td></tr>
+<tr><td>Windows</td><td><code>BCryptGenRandom</code></td><td>-</td></tr>
+<tr><td>Python</td><td>module <code>secrets</code></td><td>module <code>random</code></td></tr>
+<tr><td>JavaScript</td><td><code>crypto.getRandomValues()</code></td><td><code>Math.random()</code></td></tr>
+<tr><td>C</td><td>fonctions du système ou d'une bibliothèque cryptographique</td><td><code>rand()</code></td></tr></table>
+<h2>15.4 Quand le hasard trahit</h2>
+<div class="box savoir"><span class="t">Debian, 2008</span>Une modification malheureuse du code d'OpenSSL dans la distribution Debian avait réduit la source de hasard à presque rien : les clés générées pendant près de deux ans ne pouvaient prendre que <b>32 768 valeurs</b> par type de clé. Elles pouvaient toutes être calculées à l'avance.</div>
+<div class="box savoir"><span class="t">PlayStation 3, 2010</span>Sony utilisait toujours le même nombre « aléatoire » dans ses signatures ECDSA, alors qu'il doit changer à chaque signature. Des chercheurs en ont déduit la <b>clé privée</b> de Sony, permettant de signer n'importe quel logiciel pour la console.</div>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>L'entreprise Cloudflare filme un mur de lampes à lave dans ses locaux et utilise les images, imprévisibles, comme source supplémentaire de hasard.</div>
+<div class="box tp"><span class="t">En pratique</span>
+<pre>$ python3 -c "import secrets; print(secrets.token_hex(16))"
+$ openssl rand -base64 24
+$ head -c 32 /dev/urandom | xxd</pre></div>
+<div class="box retenir"><span class="t">À retenir</span>Une excellente clé générée par un mauvais générateur est une mauvaise clé. En sécurité, utilisez toujours le générateur cryptographique du système ou de la bibliothèque.</div>
+
+<h2>Récapitulatif de la partie 3</h2>
+<table><tr><th>Notion</th><th>L'idée en une phrase</th></tr>
+<tr><td>Symétrique</td><td>Une seule clé partagée ; rapide ; AES-GCM ou ChaCha20-Poly1305</td></tr>
+<tr><td>Modes opératoires</td><td>ECB à proscrire ; GCM recommandé (chiffre et vérifie l'intégrité)</td></tr>
+<tr><td>Nonce / IV</td><td>Pas secret, mais toujours unique pour une même clé</td></tr>
+<tr><td>Asymétrique</td><td>Clé publique pour chiffrer vers quelqu'un, clé privée pour déchiffrer ou signer</td></tr>
+<tr><td>RSA / ECC</td><td>Factorisation / courbes elliptiques ; RSA ≥ 3 072 bits ou ECC 256 bits</td></tr>
+<tr><td>Chiffrement hybride</td><td>L'asymétrique transporte une clé AES, qui chiffre les données</td></tr>
+<tr><td>Diffie-Hellman</td><td>Fabriquer un secret commun sous écoute ; à authentifier contre l'homme du milieu</td></tr>
+<tr><td>Confidentialité persistante</td><td>Clés éphémères : le vol futur d'une clé ne compromet pas le passé</td></tr>
+<tr><td>Hachage</td><td>Empreinte de taille fixe, à sens unique ; SHA-256 oui, MD5 et SHA-1 non</td></tr>
+<tr><td>HMAC</td><td>Empreinte avec clé partagée : intégrité et authenticité, sans non-répudiation</td></tr>
+<tr><td>Mots de passe</td><td>Sel + fonction lente (Argon2id, bcrypt)</td></tr>
+<tr><td>Signature</td><td>Clé privée pour signer, clé publique pour vérifier ; apporte la non-répudiation</td></tr>
+<tr><td>Hasard</td><td>Toujours un générateur cryptographique (secrets, /dev/urandom)</td></tr></table>
+<p class="small">Exercices associés : série 12 (annexe C). Prochaine étape : Partie 4 – La cryptographie en pratique.</p>
+</body></html>

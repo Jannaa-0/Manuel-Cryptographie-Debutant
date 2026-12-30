@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Manuel d'initiation à la cryptographie – Annexes</title>
+<style>
+@page{size:A4;margin:22mm 18mm;@bottom-center{content:"Manuel d'initiation à la cryptographie – page " counter(page);font-size:8.5pt;color:#888}}
+@page:first{@bottom-center{content:none}}
+body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:10.5pt;line-height:1.55;color:#222;max-width:820px;margin:auto;padding:0 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{color:#c8102e;font-size:21pt;border-bottom:3px solid #c8102e;padding-bottom:6px;page-break-before:always;margin-top:0}
+h2{color:#c8102e;font-size:14.5pt;margin-top:22px}
+h3{font-size:12pt;color:#333;margin-bottom:4px}
+.cover{text-align:center;padding-top:170px}
+.cover h1{border:none;font-size:30pt;page-break-before:avoid}
+.cover .sub{font-size:15pt;color:#555}
+.cover .meta{margin-top:120px;color:#777}
+.part{color:#888;text-transform:uppercase;letter-spacing:2px;font-size:9.5pt;margin:0}
+.box{border-left:5px solid;padding:8px 12px;margin:12px 0;border-radius:4px;page-break-inside:avoid}
+.box .t{display:block;font-weight:bold;margin-bottom:4px}
+.analogie{border-color:#2e7d32;background:#eef7ee}.analogie .t{color:#2e7d32}
+.retenir{border-color:#c8102e;background:#fdecee}.retenir .t{color:#c8102e}
+.piege{border-color:#ef6c00;background:#fff4e5}.piege .t{color:#ef6c00}
+.tp{border-color:#1565c0;background:#eaf2fc}.tp .t{color:#1565c0}
+.savoir{border-color:#6a1b9a;background:#f4ecf8}.savoir .t{color:#6a1b9a}
+table{border-collapse:collapse;width:100%;margin:10px 0;page-break-inside:avoid;font-size:9.5pt}
+th{background:#c8102e;color:#fff;padding:6px;text-align:left}
+td{border:1px solid #ddd;padding:6px;vertical-align:top}
+tr:nth-child(even) td{background:#fafafa}
+code{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:9pt;background:#f1f1f1;padding:1px 4px;border-radius:3px}
+pre{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:8.8pt;background:#1e1e1e;color:#e6e6e6;padding:10px;border-radius:4px;white-space:pre-wrap;page-break-inside:avoid}
+.small{font-size:9pt;color:#666}
+.ex{margin:6px 0 10px 0}
+</style></head><body>
+
+<div class="cover">
+<p class="part">Cybersécurité – Niveau débutant</p>
+<h1>Manuel d'initiation<br>à la cryptographie</h1>
+<p class="sub">Comprendre comment on protège l'information,<br>du code de César jusqu'au HTTPS</p>
+<p class="meta">Annexes A à F<br>Mathématiques · TP · Exercices · Corrigés · Glossaire · Fiches mémo<br>Version 2.0 – Décembre 2026</p>
+</div>
+
+<h1>Sommaire des annexes</h1>
+<table><tr><th>Annexe</th><th>Contenu</th><th>Pour qui ?</th></tr>
+<tr><td><b>A</b></td><td>Petites mathématiques : modulo, nombres premiers, mini-RSA, mini-Diffie-Hellman</td><td>Les curieux (facultatif)</td></tr>
+<tr><td><b>B</b></td><td>9 TP guidés sous Linux, WSL ou PowerShell</td><td>Tous, en salle de TP</td></tr>
+<tr><td><b>C</b></td><td>Cahier d'exercices : 49 exercices en 14 séries</td><td>Tous, pour s'entraîner</td></tr>
+<tr><td><b>D</b></td><td>Corrigés détaillés</td><td>Après avoir cherché !</td></tr>
+<tr><td><b>E</b></td><td>Glossaire de A à Z</td><td>Pour réviser le vocabulaire</td></tr>
+<tr><td><b>F</b></td><td>Fiches mémo à imprimer</td><td>Pour réviser avant un contrôle</td></tr></table>
+<div class="box retenir"><span class="t">Correspondance séries / chapitres</span>
+Série 1 → ch. 1 · Série 2 → ch. 2 · Série 3 → ch. 3 · Série 4 → ch. 4 · Série 5 → ch. 5 · Série 6 → ch. 6 · Série 7 → ch. 7 · Série 8 → ch. 8 · Série 9 → ch. 9 · Série 10 → ch. 10 · Série 11 → ch. 11-12 · Série 12 → ch. 13-15 · Série 13 → ch. 16-18 · Série 14 → ch. 19-21</div>
+
+<h1><span class="part">Annexe A</span><br>Petites mathématiques de la cryptographie</h1>
+<p>Cette annexe est facultative. Elle montre, avec des nombres minuscules, ce qui se passe « sous le capot » de RSA et de Diffie-Hellman. Une calculatrice suffit (ou Python, voir A.7).</p>
+<h2>A.1 Rappel : le modulo</h2>
+<p>a mod n = reste de la division de a par n. Exemples : 343 mod 55 = 13 (car 343 = 6 × 55 + 13) ; 46 801 mod 3 120 = 1.</p>
+<h2>A.2 Les nombres premiers</h2>
+<p>Un nombre premier n'est divisible que par 1 et par lui-même : 2, 3, 5, 7, 11, 13, 17, 19, 23… Tout nombre entier se décompose de façon unique en produit de nombres premiers (12 = 2 × 2 × 3). Retrouver cette décomposition est facile pour les petits nombres, mais extrêmement long pour des nombres de plusieurs centaines de chiffres. C'est la base de RSA.</p>
+<h2>A.3 Les puissances modulaires</h2>
+<p>Calculer 7<sup>3</sup> mod 55 : 7<sup>3</sup> = 343 et 343 mod 55 = 13. Pour de grandes puissances, on réduit modulo n à chaque étape pour garder des petits nombres. Le résultat est le même, et c'est ainsi que travaillent les ordinateurs.</p>
+<p><b>Exemple de réduction pas à pas</b> : 5<sup>4</sup> mod 23. On calcule 5<sup>2</sup> = 25, et 25 mod 23 = 2. Puis 5<sup>4</sup> = (5<sup>2</sup>)<sup>2</sup>, donc on calcule 2<sup>2</sup> = 4. Résultat : 5<sup>4</sup> mod 23 = 4 (vérification : 625 = 27 × 23 + 4).</p>
+<h2>A.4 Mini-RSA calculable à la main</h2>
+<table><tr><th>Étape</th><th>Calcul</th></tr>
+<tr><td>1. Choisir deux nombres premiers (secrets)</td><td>p = 5, q = 11</td></tr>
+<tr><td>2. Calculer n (public)</td><td>n = p × q = 55</td></tr>
+<tr><td>3. Calculer φ (secret)</td><td>φ = (p − 1) × (q − 1) = 4 × 10 = 40</td></tr>
+<tr><td>4. Choisir e (public), sans diviseur commun avec 40</td><td>e = 3</td></tr>
+<tr><td>5. Trouver d (secret) tel que e × d mod φ = 1</td><td>d = 27, car 3 × 27 = 81 = 2 × 40 + 1</td></tr>
+<tr><td>Clé publique / clé privée</td><td>(e = 3, n = 55) / (d = 27, n = 55)</td></tr></table>
+<p><b>Chiffrer</b> le message m = 7 avec la clé publique : c = m<sup>e</sup> mod n = 7<sup>3</sup> mod 55 = 343 mod 55 = <b>13</b>.</p>
+<p><b>Déchiffrer</b> avec la clé privée : m = c<sup>d</sup> mod n = 13<sup>27</sup> mod 55 = <b>7</b>. On retrouve bien le message.</p>
+<p><b>Signer</b> une empreinte h = 8 avec la clé privée : s = 8<sup>27</sup> mod 55 = <b>2</b>. <b>Vérifier</b> avec la clé publique : 2<sup>3</sup> mod 55 = 8 = h. La signature est valide.</p>
+<div class="box retenir"><span class="t">Pourquoi c'est sûr (en vrai)</span>Pour calculer d, il faut φ, donc p et q. Ici, n'importe qui trouve que 55 = 5 × 11. Mais avec un n de 3 072 bits (environ 925 chiffres), personne ne sait retrouver p et q.</div>
+<p><b>Exemple classique un peu plus grand</b> : p = 61, q = 53, n = 3 233, φ = 3 120, e = 17, d = 2 753 (17 × 2 753 = 46 801 = 15 × 3 120 + 1). Le message 65 se chiffre en 65<sup>17</sup> mod 3 233 = 2 790, et 2 790<sup>2753</sup> mod 3 233 = 65.</p>
+<h2>A.5 Mini-Diffie-Hellman</h2>
+<p>Valeurs publiques : p = 23 (premier) et g = 5. Alice choisit a = 6 et envoie A = 5<sup>6</sup> mod 23 = 8. Bob choisit b = 15 et envoie B = 5<sup>15</sup> mod 23 = 19. Alice calcule 19<sup>6</sup> mod 23 = 2 ; Bob calcule 8<sup>15</sup> mod 23 = 2. Le secret commun est <b>2</b>. Cela fonctionne car (g<sup>b</sup>)<sup>a</sup> = (g<sup>a</sup>)<sup>b</sup> = g<sup>ab</sup>.</p>
+<h2>A.6 Le paradoxe des anniversaires</h2>
+<p>La probabilité qu'aucun des 23 élèves ne partage son anniversaire est (365/365) × (364/365) × … × (343/365) ≈ 0,493. Il y a donc environ <b>50,7 %</b> de chances qu'au moins deux élèves soient nés le même jour. Pour une empreinte de n bits, une collision apparaît après environ 2<sup>n/2</sup> essais.</p>
+<h2>A.7 Vérifier avec Python</h2>
+<pre># pow(base, exposant, modulo) calcule une puissance modulaire
+print(pow(7, 3, 55))       # 13   (chiffrement RSA)
+print(pow(13, 27, 55))     # 7    (déchiffrement RSA)
+print(pow(3, -1, 40))      # 27   (calcul de d, Python 3.8 ou plus)
+print(pow(5, 6, 23), pow(5, 15, 23), pow(19, 6, 23))   # 8 19 2  (Diffie-Hellman)</pre>
+
+<h1><span class="part">Annexe B</span><br>TP guidés</h1>
+<p>Environnement conseillé : une machine virtuelle Linux (Debian ou Ubuntu), ou WSL sous Windows. Outils : <code>openssl</code>, <code>gpg</code>, <code>python3</code>, <code>xxd</code>, Wireshark. Travaillez dans un dossier dédié : <code>mkdir ~/tp-crypto &amp;&amp; cd ~/tp-crypto</code>.</p>
+<div class="box piege"><span class="t">Règle d'éthique</span>Tous ces TP se font sur vos propres machines ou dans l'environnement de TP fourni par l'établissement. Ne testez jamais ces techniques sur un système sans autorisation (article 323-1 du Code pénal).</div>
+<h2>TP 1 – Encodages : rien n'est caché</h2>
+<p><b>Objectif</b> : distinguer encodage et chiffrement. <b>Durée</b> : 30 min.</p>
+<ol><li>Afficher les octets de votre prénom : <code>echo -n "Prenom" | xxd</code>.</li>
+<li>L'encoder en Base64, puis le décoder : <code>echo -n "Prenom" | base64</code>, puis <code>base64 -d</code>.</li>
+<li>Dans CyberChef, enchaîner « To Hex », puis « To Base64 », puis revenir en arrière.</li></ol>
+<p><b>Question</b> : quelle information secrète faut-il pour décoder ? Que peut-on en conclure ?</p>
+<h2>TP 2 – César et analyse fréquentielle en Python</h2>
+<p><b>Objectif</b> : casser un chiffre de César de deux manières. <b>Durée</b> : 45 min.</p>
+<pre>from collections import Counter
+
+def cesar(texte, k):
+    return "".join(chr((ord(c) - 65 + k) % 26 + 65) if "A" &lt;= c &lt;= "Z" else c
+                   for c in texte.upper())
+
+chiffre = "PIW IPIZIW HI GMIP IXYHMIRX PI GLMJJVIQIRX"
+print(Counter(c for c in chiffre if c.isalpha()).most_common(5))
+for k in range(26):
+    print(k, cesar(chiffre, -k))</pre>
+<p><b>Questions</b> : quelle est la lettre la plus fréquente ? Quelle clé en déduisez-vous ? Confirmez par force brute.</p>
+<h2>TP 3 – Hachage et intégrité</h2>
+<p><b>Objectif</b> : observer l'effet avalanche et vérifier l'intégrité d'un fichier. <b>Durée</b> : 30 min.</p>
+<ol><li><code>echo "Note: 12/20" > note.txt</code>, puis <code>sha256sum note.txt</code>.</li>
+<li>Modifiez la note en 18/20 et recalculez l'empreinte. Comparez.</li>
+<li>Créez un fichier de contrôle : <code>sha256sum note.txt > note.sha256</code>, modifiez le fichier, puis lancez <code>sha256sum -c note.sha256</code>.</li></ol>
+<p><b>Question</b> : un attaquant qui modifie le fichier <b>et</b> le fichier .sha256 est-il détecté ? Quelle solution du cours règle ce problème ?</p>
+<h2>TP 4 – Chiffrement symétrique</h2>
+<p><b>Objectif</b> : chiffrer et déchiffrer un fichier avec AES. <b>Durée</b> : 30 min.</p>
+<ol><li>Chiffrer un fichier : <code>openssl enc -aes-256-cbc -salt -pbkdf2 -in note.txt -out note.enc</code>.</li>
+<li>Afficher le résultat avec <code>xxd note.enc | head</code>. Que remarquez-vous au début (le mot « Salted__ ») ?</li>
+<li>Chiffrer deux fois le même fichier avec le même mot de passe et comparer les empreintes des deux résultats. Expliquez la différence.</li>
+<li>Déchiffrer avec un mauvais mot de passe : que se passe-t-il ?</li></ol>
+<h2>TP 5 – RSA et signature</h2>
+<p><b>Objectif</b> : manipuler une paire de clés, chiffrer et signer. <b>Durée</b> : 1 h, en binôme.</p>
+<ol><li>Générer une paire de clés de 3 072 bits et extraire la clé publique (commandes du chapitre 11).</li>
+<li>Échanger les clés publiques avec votre voisin. Chiffrer un court message pour lui et le lui transmettre.</li>
+<li>Signer un fichier <code>contrat.txt</code> (chapitre 14), le transmettre avec la signature, et faire vérifier par le voisin.</li>
+<li>Modifier une lettre du contrat et refaire la vérification.</li></ol>
+<h2>TP 6 – SSH par clés</h2>
+<p><b>Objectif</b> : sécuriser l'accès SSH à un serveur. <b>Durée</b> : 45 min.</p>
+<ol><li>Générer une clé Ed25519, la copier sur une VM serveur avec <code>ssh-copy-id</code>.</li>
+<li>Se connecter sans mot de passe, puis désactiver l'authentification par mot de passe dans <code>sshd_config</code> et redémarrer le service.</li>
+<li>Afficher l'empreinte de la clé du serveur : <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code>. Comparez-la à celle affichée lors de la première connexion.</li></ol>
+<h2>TP 7 – Certificat et serveur HTTPS de test</h2>
+<p><b>Objectif</b> : créer un certificat et comprendre les alertes du navigateur. <b>Durée</b> : 45 min.</p>
+<ol><li>Créer un certificat auto-signé (chapitre 16).</li>
+<li>Lancer un serveur de test : <code>openssl s_server -accept 4443 -cert cert.pem -key cle.pem -www</code>.</li>
+<li>Ouvrir <code>https://localhost:4443</code> dans un navigateur. Expliquer l'avertissement affiché.</li>
+<li>Dans le navigateur, afficher les détails du certificat : sujet, émetteur, validité, algorithme.</li></ol>
+<h2>TP 8 – Wireshark : HTTP contre HTTPS</h2>
+<p><b>Objectif</b> : constater ce que le chiffrement cache et ce qu'il laisse voir. <b>Durée</b> : 1 h.</p>
+<ol><li>Sur un serveur web de TP en HTTP avec authentification Basic, capturer une connexion. Filtrer avec <code>http.authorization</code> et décoder l'en-tête Base64.</li>
+<li>Refaire la même connexion en HTTPS. Filtrer avec <code>tls</code> : que voit-on encore (adresses IP, nom du site dans le ClientHello) ? Que ne voit-on plus ?</li></ol>
+<h2>TP 9 – GPG</h2>
+<p><b>Objectif</b> : échanger des fichiers chiffrés et signés de bout en bout. <b>Durée</b> : 45 min, en binôme.</p>
+<ol><li>Générer une paire de clés GPG, exporter la clé publique et l'échanger avec un camarade.</li>
+<li>Vérifier l'empreinte de la clé reçue de vive voix : <code>gpg --fingerprint</code>. Pourquoi cette étape est-elle importante ?</li>
+<li>Chiffrer et signer un fichier pour le camarade : <code>gpg --encrypt --sign --recipient …</code>.</li></ol>
+
+<h1><span class="part">Annexe C</span><br>Cahier d'exercices</h1>
+<p>Cherchez d'abord seul, au brouillon. Les corrigés sont dans l'annexe D.</p>
+<h2>Série 1 – Pourquoi la cryptographie (chapitre 1)</h2>
+<p class="ex"><b>Ex. 1</b> – Ève ou Mallory ? a) Une personne capture le trafic Wi-Fi d'un café pour le lire. b) Un pirate modifie le RIB d'une facture envoyée par e-mail. c) Un faux point d'accès « Gare_WiFi_Gratuit » se fait passer pour le vrai réseau.</p>
+<p class="ex"><b>Ex. 2</b> – Cryptographie ou stéganographie ? a) Un message caché dans les pixels d'une photo de vacances. b) Une archive ZIP protégée par AES. c) Un texte écrit au jus de citron, révélé à la chaleur.</p>
+<h2>Série 2 – Vocabulaire et objectifs (chapitre 2)</h2>
+<p class="ex"><b>Ex. 3</b> – Vrai ou faux ? a) « J'ai décrypté le fichier avec ma clé. » b) « Base64 chiffre les données. » c) « Une empreinte SHA-256 permet de retrouver le fichier d'origine. » d) « Décrypter, c'est retrouver le clair sans la clé. »</p>
+<p class="ex"><b>Ex. 4</b> – Décodez ces chaînes Base64 : <code>Q0lFTA==</code> et <code>Q3liZXI=</code>.</p>
+<p class="ex"><b>Ex. 5</b> – Quel critère du DICP est atteint ? a) Le site de vente est inaccessible à cause d'une attaque par déni de service. b) La base clients est publiée sur un forum. c) Une note est modifiée dans le logiciel de vie scolaire. d) Impossible de savoir qui a supprimé un dossier, faute de journaux.</p>
+<p class="ex"><b>Ex. 6</b> – Lors d'une capture Wireshark, un administrateur voit <code>Authorization: Basic QWRtaW46UGFzc3dvcmQxMjM=</code> et affirme : « Aucun danger, c'est chiffré. » Pourquoi a-t-il tort ? Que recommandez-vous ?</p>
+<h2>Série 3 – Kerckhoffs et tailles de clé (chapitre 3)</h2>
+<p class="ex"><b>Ex. 7</b> – Un fournisseur vante son « algorithme propriétaire secret, plus sûr que l'AES ». Quelle est votre réaction ? Justifiez.</p>
+<p class="ex"><b>Ex. 8</b> – Combien de fois plus de clés possibles y a-t-il avec 128 bits qu'avec 127 bits ? Avec 64 bits qu'avec 56 bits ?</p>
+<p class="ex"><b>Ex. 9</b> – Combien de combinaisons pour un code PIN à 4 chiffres ? À 6 chiffres ? Pourquoi une carte bancaire se bloque-t-elle après 3 essais ?</p>
+<h2>Série 4 – Boîte à outils (chapitre 4)</h2>
+<p class="ex"><b>Ex. 10</b> – Convertissez 200 en binaire et en hexadécimal.</p>
+<p class="ex"><b>Ex. 11</b> – Convertissez <code>0x7F</code> et <code>0xA5</code> en décimal.</p>
+<p class="ex"><b>Ex. 12</b> – Écrivez le mot « OK » en hexadécimal ASCII.</p>
+<p class="ex"><b>Ex. 13</b> – Calculez <code>10110011 ⊕ 01011010</code>, puis refaites un XOR du résultat avec <code>01011010</code>. Que constatez-vous ?</p>
+<p class="ex"><b>Ex. 14</b> – Calculez 29 mod 26, 52 mod 26 et (3 − 10) mod 26.</p>
+<h2>Série 5 – César (chapitre 5)</h2>
+<p class="ex"><b>Ex. 15</b> – Chiffrez <code>CIEL</code> avec un décalage de 8.</p>
+<p class="ex"><b>Ex. 16</b> – Déchiffrez <code>PHVVDJH VHFUHW</code>, chiffré avec k = 3.</p>
+<p class="ex"><b>Ex. 17</b> – Le mot <code>MCLGZ</code> a été chiffré par César avec une clé inconnue. Retrouvez le mot (5 lettres, encouragement) et la clé.</p>
+<p class="ex"><b>Ex. 18</b> – Analyse fréquentielle : <code>PIW IPIZIW HI GMIP IXYHMIRX PI GLMJJVIQIRX</code>. Comptez les lettres, déduisez la clé et déchiffrez.</p>
+<p class="ex"><b>Ex. 19</b> – Une substitution avec alphabet totalement mélangé offre 26! ≈ 4 × 10<sup>26</sup> clés. Pourquoi reste-t-elle faible ?</p>
+<h2>Série 6 – Transposition (chapitre 6)</h2>
+<p class="ex"><b>Ex. 20</b> – Chiffrez <code>ATTAQUEZ DEMAIN</code> par transposition en colonnes avec la clé <code>CIEL</code> (complétez avec des X).</p>
+<p class="ex"><b>Ex. 21</b> – Un message chiffré présente exactement les fréquences de lettres du français. Quel type de chiffrement soupçonnez-vous ? Pourquoi ?</p>
+<h2>Série 7 – Vigenère (chapitre 7)</h2>
+<p class="ex"><b>Ex. 22</b> – Chiffrez <code>BTSCIEL</code> avec la clé <code>CLE</code>.</p>
+<p class="ex"><b>Ex. 23</b> – Déchiffrez <code>NMXMWC</code>, chiffré avec la clé <code>WIFI</code>.</p>
+<p class="ex"><b>Ex. 24</b> – Dans un chiffré de Vigenère, une séquence se répète à 24 lettres d'intervalle, une autre à 16 lettres d'intervalle. Quelles longueurs de clé sont probables ?</p>
+<h2>Série 8 – Enigma (chapitre 8)</h2>
+<p class="ex"><b>Ex. 25</b> – Un analyste suppose que le mot <code>WETTER</code> se cache dans le message. Peut-il le placer sous le chiffré <code>XWAKTB</code> ? Et sous <code>QETRUP</code> ? Justifiez.</p>
+<p class="ex"><b>Ex. 26</b> – Citez trois raisons pour lesquelles Enigma a été cassée malgré ses 10<sup>20</sup> réglages.</p>
+<h2>Série 9 – Masque jetable (chapitre 9)</h2>
+<p class="ex"><b>Ex. 27</b> – Chiffrez <code>OUI</code> avec la clé <code>XQB</code> (addition modulo 26). Puis déchiffrez le résultat avec la clé <code>YWW</code>. Que démontre cet exercice ?</p>
+<p class="ex"><b>Ex. 28</b> – Deux octets M1 = 0x48 (« H ») et M2 = 0x69 (« i ») sont chiffrés par XOR avec la même clé 0x5C. Calculez C1, C2 et C1 ⊕ C2. Un attaquant qui connaît M1 peut-il retrouver M2 ?</p>
+<h2>Série 10 – Symétrique (chapitre 10)</h2>
+<p class="ex"><b>Ex. 29</b> – Combien de clés secrètes faut-il pour que 50 personnes communiquent deux à deux en symétrique ?</p>
+<p class="ex"><b>Ex. 30</b> – On chiffre une image BMP en AES-ECB. Que voit-on en affichant le résultat ? Quel mode faut-il choisir aujourd'hui ?</p>
+<p class="ex"><b>Ex. 31</b> – Pourquoi ne faut-il jamais réutiliser un nonce avec la même clé en mode CTR ou GCM ?</p>
+<h2>Série 11 – Asymétrique et Diffie-Hellman (chapitres 11 et 12)</h2>
+<p class="ex"><b>Ex. 32</b> – Alice veut envoyer un fichier confidentiel à Charlie. Elle possède Pub_Alice, Priv_Alice et Pub_Charlie. Quelle clé utilise-t-elle ? Quelle clé Charlie utilise-t-il pour lire ?</p>
+<p class="ex"><b>Ex. 33</b> – Alice veut signer un document pour que tout le monde puisse vérifier. Quelle clé utilise-t-elle pour signer ? Quelle clé sert à vérifier ?</p>
+<p class="ex"><b>Ex. 34</b> – Avec le mini-RSA de l'annexe A (n = 55, e = 3, d = 27), chiffrez m = 4 puis déchiffrez le résultat.</p>
+<p class="ex"><b>Ex. 35</b> – Mini-Diffie-Hellman avec p = 23, g = 5, a = 4 et b = 3. Calculez A, B et le secret commun.</p>
+<p class="ex"><b>Ex. 36</b> – Pourquoi Diffie-Hellman seul est-il vulnérable à l'homme du milieu ? Comment TLS règle-t-il ce problème ?</p>
+<h2>Série 12 – Hachage, signatures, hasard (chapitres 13 à 15)</h2>
+<p class="ex"><b>Ex. 37</b> – Une empreinte SHA-256 fait combien de bits ? D'octets ? De caractères hexadécimaux ?</p>
+<p class="ex"><b>Ex. 38</b> – Le site officiel d'un logiciel publie une empreinte se terminant par <code>…a3f9</code>. Votre fichier téléchargé donne <code>…a3f8</code>. Que faites-vous ?</p>
+<p class="ex"><b>Ex. 39</b> – Dans une base volée, les mots de passe sont stockés en SHA-256 sans sel. Deux comptes ont exactement la même empreinte. Qu'en déduit l'attaquant ? Que fallait-il faire ?</p>
+<p class="ex"><b>Ex. 40</b> – HMAC ou signature numérique : lequel apporte la non-répudiation ? Pourquoi ?</p>
+<p class="ex"><b>Ex. 41</b> – Un développeur génère les jetons de réinitialisation de mot de passe avec <code>random.randint()</code> en Python. Quel est le risque ? Que proposez-vous ?</p>
+<h2>Série 13 – Pratique (chapitres 16 à 18)</h2>
+<p class="ex"><b>Ex. 42</b> – Le navigateur affiche « NET::ERR_CERT_DATE_INVALID ». Citez deux causes possibles.</p>
+<p class="ex"><b>Ex. 43</b> – Dans TLS 1.3, à quoi sert la cryptographie asymétrique ? Et la symétrique ?</p>
+<p class="ex"><b>Ex. 44</b> – Un café utilise le WPA2-Personnel avec le mot de passe affiché au mur. Les clients sont-ils protégés les uns des autres ? Quelle amélioration proposer ?</p>
+<p class="ex"><b>Ex. 45</b> – Classez selon leur usage (disque, VPN, e-mail) : BitLocker, WireGuard, S/MIME, LUKS, IPsec, GPG.</p>
+<p class="ex"><b>Ex. 46</b> – Que signifie l'alerte SSH « REMOTE HOST IDENTIFICATION HAS CHANGED » ? Que faire ?</p>
+<h2>Série 14 – Attaques et avenir (chapitres 19 à 21)</h2>
+<p class="ex"><b>Ex. 47</b> – Nommez l'attaque : a) essayer « 123456 », « azerty », « motdepasse »… b) usurper l'adresse MAC de la passerelle sur un réseau local pour intercepter le trafic. c) mesurer très précisément le temps de réponse d'une carte à puce. d) réutiliser sur un réseau social les identifiants fuités d'un site de jeux.</p>
+<p class="ex"><b>Ex. 48</b> – Pourquoi un ordinateur quantique menacerait-il RSA mais pas vraiment AES-256 ?</p>
+<p class="ex"><b>Ex. 49</b> – Expliquez « récolter maintenant, déchiffrer plus tard ». Donnez un exemple de données concernées.</p>
+
+<h1><span class="part">Annexe D</span><br>Corrigés détaillés</h1>
+<h2>Séries 1 à 4</h2>
+<p class="ex"><b>Ex. 1</b> – a) Ève (écoute passive). b) Mallory (modification). c) Mallory (usurpation d'identité, attaque active).</p>
+<p class="ex"><b>Ex. 2</b> – a) Stéganographie. b) Cryptographie. c) Stéganographie.</p>
+<p class="ex"><b>Ex. 3</b> – a) Faux : avec la clé, on <b>déchiffre</b>. b) Faux : Base64 est un encodage, réversible par tous. c) Faux : le hachage est à sens unique. d) Vrai.</p>
+<p class="ex"><b>Ex. 4</b> – <code>Q0lFTA==</code> → CIEL ; <code>Q3liZXI=</code> → Cyber. Commande : <code>echo "Q3liZXI=" | base64 -d</code>.</p>
+<p class="ex"><b>Ex. 5</b> – a) Disponibilité. b) Confidentialité. c) Intégrité. d) Preuve / traçabilité.</p>
+<p class="ex"><b>Ex. 6</b> – C'est de l'encodage Base64 (authentification HTTP Basic). Un simple <code>base64 -d</code> donne <code>Admin:Password123</code>. Recommandations : passer en HTTPS, changer immédiatement ce mot de passe (faible et désormais exposé), privilégier une authentification plus robuste.</p>
+<p class="ex"><b>Ex. 7</b> – Méfiance : c'est de la sécurité par l'obscurité, contraire au principe de Kerckhoffs. L'algorithme n'a pas été analysé publiquement, ses failles éventuelles sont inconnues, et il finira par fuiter. Il faut exiger un algorithme standard (AES).</p>
+<p class="ex"><b>Ex. 8</b> – 2 fois plus (un bit de plus double le nombre de clés). 2<sup>64</sup> / 2<sup>56</sup> = 2<sup>8</sup> = 256 fois plus.</p>
+<p class="ex"><b>Ex. 9</b> – 10<sup>4</sup> = 10 000 combinaisons ; 10<sup>6</sup> = 1 000 000. Un PIN est très court : sans limitation, la force brute serait immédiate. Le blocage après 3 essais ne laisse que 3 chances sur 10 000 (0,03 %). Limiter les essais compense une clé courte.</p>
+<p class="ex"><b>Ex. 10</b> – 200 = 128 + 64 + 8 → <code>11001000</code> ; en hexadécimal : 12 × 16 + 8 → <code>0xC8</code>.</p>
+<p class="ex"><b>Ex. 11</b> – 0x7F = 7 × 16 + 15 = 127 ; 0xA5 = 10 × 16 + 5 = 165.</p>
+<p class="ex"><b>Ex. 12</b> – O = 0x4F, K = 0x4B → <code>4F 4B</code>.</p>
+<p class="ex"><b>Ex. 13</b> – <code>10110011 ⊕ 01011010 = 11101001</code>. Puis <code>11101001 ⊕ 01011010 = 10110011</code> : on retrouve la valeur de départ. Appliquer deux fois la même clé XOR annule l'opération.</p>
+<p class="ex"><b>Ex. 14</b> – 29 mod 26 = 3 ; 52 mod 26 = 0 ; (3 − 10) = −7, et −7 + 26 = 19.</p>
+<h2>Séries 5 à 9</h2>
+<p class="ex"><b>Ex. 15</b> – C(2) + 8 = 10 → K ; I(8) + 8 = 16 → Q ; E(4) + 8 = 12 → M ; L(11) + 8 = 19 → T. Résultat : <code>KQMT</code>.</p>
+<p class="ex"><b>Ex. 16</b> – On recule de 3 : <code>MESSAGE SECRET</code>.</p>
+<p class="ex"><b>Ex. 17</b> – Par force brute, k = 11 donne <code>BRAVO</code> (M − 11 = B, C − 11 = R, L − 11 = A, G − 11 = V, Z − 11 = O).</p>
+<p class="ex"><b>Ex. 18</b> – La lettre I apparaît 11 fois : c'est sûrement E. I = 8 et E = 4, donc k = 4. Déchiffrement : <code>LES ELEVES DE CIEL ETUDIENT LE CHIFFREMENT</code>.</p>
+<p class="ex"><b>Ex. 19</b> – Chaque lettre claire est toujours remplacée par la même lettre chiffrée : les fréquences sont conservées. L'analyse fréquentielle permet de la casser sans essayer les clés une à une.</p>
+<p class="ex"><b>Ex. 20</b> – Grille : ATTA / QUEZ / DEMA / INXX. Ordre des colonnes : C (1<sup>re</sup>), E (3<sup>e</sup>), I (2<sup>e</sup>), L (4<sup>e</sup>). Lecture : <code>AQDI TEMX TUEN AZAX</code>.</p>
+<p class="ex"><b>Ex. 21</b> – Une transposition : les lettres sont seulement déplacées, donc leurs fréquences restent celles du français. Une substitution les aurait modifiées.</p>
+<p class="ex"><b>Ex. 22</b> – Clé répétée CLECLEC (décalages +2, +11, +4…) : B+2 = D, T+11 = E, S+4 = W, C+2 = E, I+11 = T, E+4 = I, L+2 = N → <code>DEWETIN</code>.</p>
+<p class="ex"><b>Ex. 23</b> – Clé WIFIWI (−22, −8, −5, −8, −22, −8) : N → R, M → E, X → S, M → E, W → A, C → U → <code>RESEAU</code>.</p>
+<p class="ex"><b>Ex. 24</b> – Diviseurs communs de 24 et 16 : 1, 2, 4, 8. Les longueurs les plus probables sont 4 ou 8 (1 et 2 sont trop courtes pour un vrai mot-clé). On testera 4, puis 8.</p>
+<p class="ex"><b>Ex. 25</b> – Sous <code>XWAKTB</code> : W/X, E/W, T/A, T/K, E/T, R/B. Aucune lettre ne correspond à elle-même, donc c'est possible. Sous <code>QETRUP</code> : la 2<sup>e</sup> lettre donne E/E, or Enigma ne chiffre jamais une lettre en elle-même : cette position est impossible.</p>
+<p class="ex"><b>Ex. 26</b> – Un défaut de conception (une lettre n'est jamais chiffrée en elle-même) ; les erreurs humaines et les messages prévisibles (mots probables) ; les documents obtenus par espionnage ; le travail mathématique polonais puis les Bombes de Bletchley Park.</p>
+<p class="ex"><b>Ex. 27</b> – O(14) + X(23) = 37 mod 26 = 11 → L ; U(20) + Q(16) = 36 mod 26 = 10 → K ; I(8) + B(1) = 9 → J. Chiffré : <code>LKJ</code>. Avec la clé YWW : L − Y = 11 − 24 = −13 + 26 = 13 → N ; K − W = 10 − 22 = −12 + 26 = 14 → O ; J − W = 9 − 22 = −13 + 26 = 13 → N. On obtient <code>NON</code>. Un même chiffré peut correspondre à n'importe quel message de même longueur : sans la clé, impossible de savoir lequel est le bon. C'est la sécurité parfaite.</p>
+<p class="ex"><b>Ex. 28</b> – C1 = 0x48 ⊕ 0x5C = 0x14 ; C2 = 0x69 ⊕ 0x5C = 0x35 ; C1 ⊕ C2 = 0x21 = M1 ⊕ M2 (la clé a disparu). En connaissant M1 : M2 = 0x21 ⊕ 0x48 = 0x69, soit « i ». Oui, la réutilisation de clé est fatale.</p>
+<h2>Séries 10 à 12</h2>
+<p class="ex"><b>Ex. 29</b> – 50 × 49 / 2 = 1 225 clés.</p>
+<p class="ex"><b>Ex. 30</b> – Les contours et zones de couleur restent visibles, car les blocs identiques donnent des blocs chiffrés identiques. Aujourd'hui : AES-GCM (ou ChaCha20-Poly1305).</p>
+<p class="ex"><b>Ex. 31</b> – Même clé et même nonce = même flux de clé. Les deux messages sont alors combinés par XOR avec le même flux, comme un masque jetable réutilisé : C1 ⊕ C2 = M1 ⊕ M2. En GCM, cela permet en plus de falsifier l'étiquette d'authentification.</p>
+<p class="ex"><b>Ex. 32</b> – Alice chiffre avec <b>Pub_Charlie</b>. Charlie déchiffre avec <b>Priv_Charlie</b>.</p>
+<p class="ex"><b>Ex. 33</b> – Signature avec <b>Priv_Alice</b> ; vérification avec <b>Pub_Alice</b>.</p>
+<p class="ex"><b>Ex. 34</b> – c = 4<sup>3</sup> mod 55 = 64 mod 55 = <b>9</b>. Déchiffrement : 9<sup>27</sup> mod 55 = <b>4</b>.</p>
+<p class="ex"><b>Ex. 35</b> – A = 5<sup>4</sup> mod 23 = 625 mod 23 = <b>4</b> ; B = 5<sup>3</sup> mod 23 = 125 mod 23 = <b>10</b> ; Alice calcule 10<sup>4</sup> mod 23 = 18 ; Bob calcule 4<sup>3</sup> mod 23 = 64 mod 23 = 18. Le secret commun est <b>18</b>.</p>
+<p class="ex"><b>Ex. 36</b> – Diffie-Hellman ne vérifie pas l'identité de l'interlocuteur : Mallory peut faire un échange séparé avec Alice et avec Bob, puis relayer et lire tout le trafic. Dans TLS, le serveur signe l'échange avec la clé privée liée à son certificat (message CertificateVerify), et le client vérifie le certificat grâce à la chaîne de confiance.</p>
+<p class="ex"><b>Ex. 37</b> – 256 bits = 32 octets = 64 caractères hexadécimaux.</p>
+<p class="ex"><b>Ex. 38</b> – Ne pas installer : une seule différence signifie que le fichier n'est pas identique (corruption ou modification malveillante). Re-télécharger depuis la source officielle et revérifier. Idéalement, vérifier aussi la signature de l'éditeur.</p>
+<p class="ex"><b>Ex. 39</b> – Les deux comptes ont le même mot de passe ; s'il en casse un, il a les deux. Sans sel, les tables arc-en-ciel et les dictionnaires précalculés fonctionnent directement. Il fallait un sel unique par utilisateur et une fonction lente (Argon2id, bcrypt).</p>
+<p class="ex"><b>Ex. 40</b> – La signature : elle est produite avec une clé privée que seul l'auteur possède. Le HMAC utilise une clé partagée : l'émetteur comme le destinataire peuvent le produire, donc aucun des deux ne peut prouver que c'est l'autre.</p>
+<p class="ex"><b>Ex. 41</b> – Le module <code>random</code> est un générateur pseudo-aléatoire prévisible, non conçu pour la sécurité : un attaquant pourrait prédire les jetons et réinitialiser le mot de passe d'autres utilisateurs. Utiliser le module <code>secrets</code> (par exemple <code>secrets.token_urlsafe(32)</code>).</p>
+<h2>Séries 13 et 14</h2>
+<p class="ex"><b>Ex. 42</b> – Le certificat du serveur a expiré (ou n'est pas encore valide) ; ou l'horloge de l'ordinateur client est mal réglée.</p>
+<p class="ex"><b>Ex. 43</b> – Asymétrique : échange de clés ECDHE et authentification du serveur (certificat et signature). Symétrique : chiffrement rapide de toutes les données avec la clé de session (AES-GCM ou ChaCha20-Poly1305).</p>
+<p class="ex"><b>Ex. 44</b> – Non : en WPA2-PSK, toute personne connaissant le mot de passe et ayant capturé la poignée de main d'un autre client peut calculer ses clés et déchiffrer son trafic. Amélioration : WPA3 (SAE), qui donne à chaque client des clés indépendantes. Pour un réseau ouvert, le mode « Enhanced Open » (OWE). Et toujours privilégier HTTPS et un VPN.</p>
+<p class="ex"><b>Ex. 45</b> – Disque : BitLocker, LUKS. VPN : WireGuard, IPsec. E-mail : S/MIME, GPG.</p>
+<p class="ex"><b>Ex. 46</b> – La clé du serveur ne correspond plus à celle mémorisée dans known_hosts : réinstallation légitime ou attaque de l'homme du milieu. Contacter l'administrateur, comparer l'empreinte par un autre canal, et seulement ensuite mettre à jour (<code>ssh-keygen -R hôte</code>).</p>
+<p class="ex"><b>Ex. 47</b> – a) Attaque par dictionnaire. b) Homme du milieu par usurpation ARP. c) Attaque par canal auxiliaire (temporelle). d) Credential stuffing.</p>
+<p class="ex"><b>Ex. 48</b> – L'algorithme de Shor résout efficacement la factorisation et le logarithme discret, sur lesquels reposent RSA, Diffie-Hellman et ECC. Contre le symétrique, seul Grover s'applique : il divise par deux la sécurité effective. AES-256 garde environ 128 bits de sécurité, ce qui reste hors de portée.</p>
+<p class="ex"><b>Ex. 49</b> – Un attaquant enregistre aujourd'hui des communications chiffrées avec RSA ou ECDH et les stocke, en attendant un ordinateur quantique capable de les déchiffrer. Exemples : dossiers médicaux, secrets industriels, données de défense, données personnelles à longue durée de vie.</p>
+
+<h1><span class="part">Annexe E</span><br>Glossaire</h1>
+<table><tr><th>Terme</th><th>Définition simple</th></tr>
+<tr><td>AEAD</td><td>Chiffrement authentifié : chiffre et garantit l'intégrité en une seule opération (AES-GCM, ChaCha20-Poly1305)</td></tr>
+<tr><td>AES</td><td>Standard mondial de chiffrement symétrique par blocs de 128 bits, clés de 128, 192 ou 256 bits</td></tr>
+<tr><td>Algorithme</td><td>Méthode publique de chiffrement, la « recette »</td></tr>
+<tr><td>Analyse fréquentielle</td><td>Cassage d'une substitution grâce à la fréquence des lettres</td></tr>
+<tr><td>ANSSI</td><td>Agence nationale de la sécurité des systèmes d'information (France)</td></tr>
+<tr><td>Argon2id</td><td>Fonction lente recommandée pour hacher les mots de passe</td></tr>
+<tr><td>Asymétrique</td><td>Cryptographie à deux clés : une publique, une privée</td></tr>
+<tr><td>Autorité de certification (AC / CA)</td><td>Tiers de confiance qui signe les certificats</td></tr>
+<tr><td>Base64</td><td>Encodage transformant des octets en texte ; n'apporte aucune sécurité</td></tr>
+<tr><td>Canal auxiliaire</td><td>Fuite d'information par le temps de calcul, la consommation électrique ou les émissions d'un appareil</td></tr>
+<tr><td>Certificat X.509</td><td>Document numérique liant une identité à une clé publique, signé par une AC</td></tr>
+<tr><td>Chiffrer / déchiffrer</td><td>Rendre illisible / rendre lisible, avec la clé</td></tr>
+<tr><td>Clé de session</td><td>Clé symétrique temporaire, valable pour une seule connexion</td></tr>
+<tr><td>Collision</td><td>Deux données différentes ayant la même empreinte</td></tr>
+<tr><td>Credential stuffing</td><td>Réutilisation d'identifiants volés sur un site pour en attaquer d'autres</td></tr>
+<tr><td>CRL / OCSP</td><td>Mécanismes pour savoir si un certificat a été révoqué</td></tr>
+<tr><td>Crypto-agilité</td><td>Capacité d'un système à changer facilement d'algorithme cryptographique</td></tr>
+<tr><td>CSPRNG</td><td>Générateur de nombres aléatoires cryptographiquement sûr</td></tr>
+<tr><td>CSR</td><td>Demande de certificat envoyée à une AC</td></tr>
+<tr><td>Décrypter</td><td>Retrouver le clair sans posséder la clé (casser)</td></tr>
+<tr><td>Diffie-Hellman (DH, ECDH)</td><td>Méthode pour fabriquer un secret commun à travers un canal espionné</td></tr>
+<tr><td>DIC / DICP / CIA</td><td>Disponibilité, Intégrité, Confidentialité (+ Preuve)</td></tr>
+<tr><td>ECB, CBC, CTR, GCM</td><td>Modes opératoires d'un chiffrement par blocs (GCM recommandé, ECB proscrit)</td></tr>
+<tr><td>ECC</td><td>Cryptographie sur courbes elliptiques : clés courtes, haute sécurité</td></tr>
+<tr><td>Empreinte / hash / condensat</td><td>Résultat de taille fixe d'une fonction de hachage</td></tr>
+<tr><td>Encoder</td><td>Changer le format de représentation, sans clé</td></tr>
+<tr><td>Force brute</td><td>Essai systématique de toutes les clés possibles</td></tr>
+<tr><td>Forward secrecy (confidentialité persistante)</td><td>Le vol futur d'une clé privée ne permet pas de déchiffrer les sessions passées</td></tr>
+<tr><td>HMAC</td><td>Empreinte calculée avec une clé secrète partagée : intégrité et authenticité</td></tr>
+<tr><td>HSM</td><td>Boîtier matériel sécurisé qui stocke et utilise des clés sans les exposer</td></tr>
+<tr><td>HSTS</td><td>Mécanisme imposant HTTPS au navigateur pour un site donné</td></tr>
+<tr><td>IV / nonce</td><td>Valeur unique (pas forcément secrète) utilisée à chaque chiffrement</td></tr>
+<tr><td>Kerckhoffs (principe de)</td><td>La sécurité doit reposer sur la clé, pas sur le secret de l'algorithme</td></tr>
+<tr><td>Masque jetable</td><td>Chiffrement parfait avec une clé aléatoire aussi longue que le message, utilisée une fois</td></tr>
+<tr><td>MFA</td><td>Authentification multifacteur : combiner plusieurs preuves (mot de passe + téléphone ou clé physique)</td></tr>
+<tr><td>MITM (homme du milieu)</td><td>Attaquant qui s'intercale entre deux interlocuteurs</td></tr>
+<tr><td>Modulo</td><td>Reste de la division entière ; arithmétique « qui boucle »</td></tr>
+<tr><td>Non-répudiation</td><td>Impossibilité pour l'auteur de nier une action ou une signature</td></tr>
+<tr><td>PKI</td><td>Infrastructure de gestion des clés publiques et des certificats</td></tr>
+<tr><td>Post-quantique</td><td>Algorithmes conçus pour résister aux ordinateurs quantiques (ML-KEM, ML-DSA…)</td></tr>
+<tr><td>RSA</td><td>Algorithme asymétrique fondé sur la difficulté de factoriser de grands nombres</td></tr>
+<tr><td>Sel</td><td>Valeur aléatoire unique ajoutée à un mot de passe avant hachage</td></tr>
+<tr><td>Signature numérique</td><td>Preuve d'intégrité, d'authenticité et de non-répudiation produite avec une clé privée</td></tr>
+<tr><td>Stéganographie</td><td>Art de cacher l'existence d'un message</td></tr>
+<tr><td>Substitution / transposition</td><td>Remplacer les symboles / changer leur ordre</td></tr>
+<tr><td>Symétrique</td><td>Cryptographie où la même clé chiffre et déchiffre</td></tr>
+<tr><td>TLS</td><td>Protocole qui sécurise HTTPS et de nombreux autres services</td></tr>
+<tr><td>VPN</td><td>Tunnel chiffré entre deux points à travers un réseau non sûr</td></tr>
+<tr><td>XOR (⊕)</td><td>Opération binaire : pareils → 0, différents → 1 ; réversible</td></tr></table>
+
+<h1><span class="part">Annexe F</span><br>Fiches mémo</h1>
+<h2>F.1 Quelle clé pour quoi ?</h2>
+<table><tr><th>Je veux…</th><th>J'utilise…</th></tr>
+<tr><td>Envoyer un secret à Bob</td><td>La clé publique de Bob</td></tr>
+<tr><td>Lire un secret qu'on m'a envoyé</td><td>Ma clé privée</td></tr>
+<tr><td>Signer un document</td><td>Ma clé privée</td></tr>
+<tr><td>Vérifier la signature d'Alice</td><td>La clé publique d'Alice</td></tr>
+<tr><td>Chiffrer vite un gros volume</td><td>Une clé symétrique (AES-GCM)</td></tr>
+<tr><td>Vérifier qu'un fichier n'a pas changé</td><td>Une empreinte SHA-256 (ou une signature)</td></tr>
+<tr><td>Stocker un mot de passe</td><td>Argon2id ou bcrypt, avec un sel</td></tr></table>
+<h2>F.2 Les commandes essentielles</h2>
+<table><tr><th>Action</th><th>Commande</th></tr>
+<tr><td>Voir les octets</td><td><code>echo -n "texte" | xxd</code></td></tr>
+<tr><td>Base64</td><td><code>base64</code> / <code>base64 -d</code></td></tr>
+<tr><td>Empreinte d'un fichier</td><td><code>sha256sum fichier</code> · PowerShell : <code>Get-FileHash</code></td></tr>
+<tr><td>Nombre aléatoire</td><td><code>openssl rand -hex 32</code></td></tr>
+<tr><td>Chiffrer un fichier (AES)</td><td><code>openssl enc -aes-256-cbc -salt -pbkdf2 -in f -out f.enc</code></td></tr>
+<tr><td>Paire de clés RSA</td><td><code>openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out prive.pem</code></td></tr>
+<tr><td>Signer / vérifier</td><td><code>openssl dgst -sha256 -sign</code> / <code>-verify</code></td></tr>
+<tr><td>Lire un certificat</td><td><code>openssl x509 -in cert.pem -text -noout</code></td></tr>
+<tr><td>Tester un serveur TLS</td><td><code>openssl s_client -connect site:443</code></td></tr>
+<tr><td>Clé SSH</td><td><code>ssh-keygen -t ed25519</code> puis <code>ssh-copy-id</code></td></tr>
+<tr><td>GPG</td><td><code>gpg --full-generate-key</code>, <code>--encrypt</code>, <code>--sign</code></td></tr></table>
+<h2>F.3 Ports et protocoles sécurisés</h2>
+<table><tr><th>Service</th><th>Version non sécurisée</th><th>Version sécurisée</th></tr>
+<tr><td>Web</td><td>HTTP (80)</td><td>HTTPS (443)</td></tr>
+<tr><td>Administration à distance</td><td>Telnet (23)</td><td>SSH (22)</td></tr>
+<tr><td>Transfert de fichiers</td><td>FTP (21)</td><td>SFTP (22, via SSH) ou FTPS (990)</td></tr>
+<tr><td>Envoi d'e-mails</td><td>SMTP (25)</td><td>Submission + STARTTLS (587), SMTPS (465)</td></tr>
+<tr><td>Lecture d'e-mails</td><td>IMAP (143) / POP3 (110)</td><td>IMAPS (993) / POP3S (995)</td></tr>
+<tr><td>Annuaire</td><td>LDAP (389)</td><td>LDAPS (636)</td></tr>
+<tr><td>DNS</td><td>DNS (53)</td><td>DNS over TLS (853), DNS over HTTPS (443)</td></tr>
+<tr><td>VPN</td><td>-</td><td>IPsec (UDP 500/4500), OpenVPN (UDP 1194), WireGuard (UDP 51820)</td></tr></table>
+<h2>F.4 Recommandé ou obsolète ?</h2>
+<table><tr><th>Recommandé</th><th>Obsolète / à bannir</th></tr>
+<tr><td>AES-GCM, ChaCha20-Poly1305</td><td>DES, 3DES, RC4, mode ECB</td></tr>
+<tr><td>RSA ≥ 3 072 bits, Ed25519, X25519, P-256</td><td>RSA 1 024 bits</td></tr>
+<tr><td>SHA-256, SHA-384, SHA-3</td><td>MD5, SHA-1</td></tr>
+<tr><td>Argon2id, bcrypt, scrypt</td><td>Mots de passe en clair ou en hash rapide sans sel</td></tr>
+<tr><td>TLS 1.3, SSH v2, WPA3, IKEv2</td><td>SSL, TLS 1.0/1.1, Telnet, WEP</td></tr>
+<tr><td>Hybride classique + ML-KEM</td><td>Échange RSA statique</td></tr></table>
+<h2>F.5 Les dix idées à retenir de tout le manuel</h2>
+<ol><li>Encoder n'est pas chiffrer ; hacher n'est pas chiffrer.</li>
+<li>L'algorithme est public, seule la clé est secrète (Kerckhoffs).</li>
+<li>Chaque bit de clé en plus double le travail de l'attaquant.</li>
+<li>Substitution et transposition sont les deux briques de toute la cryptographie.</li>
+<li>Une clé de flot ou un nonce ne se réutilise jamais.</li>
+<li>Symétrique = rapide, mais il faut partager la clé ; asymétrique = lent, mais résout le partage.</li>
+<li>On chiffre avec la clé publique du destinataire ; on signe avec sa propre clé privée.</li>
+<li>Les certificats empêchent l'homme du milieu.</li>
+<li>Les mots de passe se stockent salés, avec une fonction lente.</li>
+<li>On contourne la cryptographie plus souvent qu'on ne la casse : l'humain et la configuration comptent autant que l'algorithme.</li></ol>
+<p class="small" style="text-align:center;margin-top:30px">Fin du manuel. Bonne exploration du monde de la cryptographie !</p>
+</body></html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Manuel d'initiation à la cryptographie – Partie 4</title>
+<style>
+@page{size:A4;margin:22mm 18mm;@bottom-center{content:"Manuel d'initiation à la cryptographie – page " counter(page);font-size:8.5pt;color:#888}}
+@page:first{@bottom-center{content:none}}
+body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:10.5pt;line-height:1.55;color:#222;max-width:820px;margin:auto;padding:0 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{color:#c8102e;font-size:21pt;border-bottom:3px solid #c8102e;padding-bottom:6px;page-break-before:always;margin-top:0}
+h2{color:#c8102e;font-size:14.5pt;margin-top:22px}
+h3{font-size:12pt;color:#333;margin-bottom:4px}
+.cover{text-align:center;padding-top:170px}
+.cover h1{border:none;font-size:30pt;page-break-before:avoid}
+.cover .sub{font-size:15pt;color:#555}
+.cover .meta{margin-top:120px;color:#777}
+.part{color:#888;text-transform:uppercase;letter-spacing:2px;font-size:9.5pt;margin:0}
+.box{border-left:5px solid;padding:8px 12px;margin:12px 0;border-radius:4px;page-break-inside:avoid}
+.box .t{display:block;font-weight:bold;margin-bottom:4px}
+.analogie{border-color:#2e7d32;background:#eef7ee}.analogie .t{color:#2e7d32}
+.retenir{border-color:#c8102e;background:#fdecee}.retenir .t{color:#c8102e}
+.piege{border-color:#ef6c00;background:#fff4e5}.piege .t{color:#ef6c00}
+.tp{border-color:#1565c0;background:#eaf2fc}.tp .t{color:#1565c0}
+.savoir{border-color:#6a1b9a;background:#f4ecf8}.savoir .t{color:#6a1b9a}
+table{border-collapse:collapse;width:100%;margin:10px 0;page-break-inside:avoid;font-size:9.5pt}
+th{background:#c8102e;color:#fff;padding:6px;text-align:left}
+td{border:1px solid #ddd;padding:6px;vertical-align:top}
+tr:nth-child(even) td{background:#fafafa}
+code{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:9pt;background:#f1f1f1;padding:1px 4px;border-radius:3px}
+pre{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:8.8pt;background:#1e1e1e;color:#e6e6e6;padding:10px;border-radius:4px;white-space:pre-wrap;page-break-inside:avoid}
+.small{font-size:9pt;color:#666}
+</style></head><body>
+
+<div class="cover">
+<p class="part">Cybersécurité – Niveau débutant</p>
+<h1>Manuel d'initiation<br>à la cryptographie</h1>
+<p class="sub">Comprendre comment on protège l'information,<br>du code de César jusqu'au HTTPS</p>
+<p class="meta">Partie 4 : La cryptographie en pratique<br>Chapitres 16 à 18<br>Version 2.0 – Décembre 2026</p>
+</div>
+
+<h1><span class="part">Partie 4 – Chapitre 16</span><br>Certificats X.509 et PKI</h1>
+<h2>16.1 Le problème : à qui appartient cette clé publique ?</h2>
+<p>Quand votre navigateur reçoit la clé publique de « mabanque.fr », comment être sûr qu'elle appartient bien à la banque et pas à Mallory, placé au milieu ? Une clé publique seule ne porte aucune identité. Il faut un <b>tiers de confiance</b> qui atteste : « cette clé appartient bien à mabanque.fr ».</p>
+<h2>16.2 Le certificat : une carte d'identité numérique</h2>
+<p>Un <b>certificat X.509</b> est un fichier qui associe une identité à une clé publique, le tout <b>signé</b> par une <b>autorité de certification</b> (AC, ou CA en anglais).</p>
+<table><tr><th>Champ</th><th>Équivalent carte d'identité</th><th>Exemple</th></tr>
+<tr><td>Sujet / noms alternatifs (SAN)</td><td>Nom du titulaire</td><td>www.mabanque.fr</td></tr>
+<tr><td>Clé publique</td><td>Photo</td><td>Clé RSA 3 072 bits ou ECC P-256</td></tr>
+<tr><td>Émetteur</td><td>Préfecture qui a délivré la carte</td><td>Nom de l'autorité de certification</td></tr>
+<tr><td>Période de validité</td><td>Date d'expiration</td><td>du 01/03/2026 au 30/05/2026</td></tr>
+<tr><td>Numéro de série</td><td>Numéro de la carte</td><td>Identifiant unique</td></tr>
+<tr><td>Signature de l'AC</td><td>Hologramme et tampon officiel</td><td>Signature numérique de l'émetteur</td></tr></table>
+<div class="box analogie"><span class="t">Analogie</span>Le certificat, c'est la carte d'identité ; l'autorité de certification, c'est la préfecture. Vous ne connaissez pas personnellement la personne en face de vous, mais vous faites confiance à la préfecture qui a délivré sa carte infalsifiable.</div>
+<h2>16.3 La chaîne de confiance</h2>
+<pre>  AC racine (auto-signée, préinstallée dans le système / navigateur)
+        │ signe
+        ▼
+  AC intermédiaire
+        │ signe
+        ▼
+  Certificat du serveur www.mabanque.fr</pre>
+<p>Votre système d'exploitation et votre navigateur contiennent un <b>magasin</b> de quelques dizaines à quelques centaines de certificats racines de confiance. Le navigateur remonte la chaîne : le certificat du serveur est-il signé par une intermédiaire, elle-même signée par une racine connue ? Si oui, et si le nom et les dates correspondent, le cadenas s'affiche.</p>
+<p>L'ensemble des AC, règles, procédures et outils qui gèrent les certificats s'appelle une <b>PKI</b> (<i>Public Key Infrastructure</i>, infrastructure à clés publiques). Les entreprises ont souvent leur propre PKI interne (par exemple Active Directory Certificate Services) pour leurs serveurs, postes et badges.</p>
+<h2>16.4 Le cycle de vie d'un certificat</h2>
+<ol><li><b>Génération</b> d'une paire de clés sur le serveur (la clé privée ne le quitte jamais).</li>
+<li><b>Demande de certificat</b> (CSR, <i>Certificate Signing Request</i>) : un fichier contenant la clé publique et l'identité demandée, envoyé à l'AC.</li>
+<li><b>Validation</b> par l'AC : DV (contrôle du nom de domaine, le plus courant), OV (vérification de l'organisation), EV (vérification étendue).</li>
+<li><b>Émission</b> du certificat signé, puis installation sur le serveur.</li>
+<li><b>Renouvellement</b> avant expiration, idéalement automatisé.</li>
+<li><b>Révocation</b> si la clé privée est compromise : l'AC publie une liste de révocation (CRL) ou répond aux requêtes de statut (OCSP).</li></ol>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span><b>Let's Encrypt</b>, une autorité à but non lucratif lancée en 2015, délivre gratuitement des certificats de 90 jours, renouvelés automatiquement grâce au protocole ACME. Elle a fortement contribué à généraliser HTTPS. Par ailleurs, le CA/Browser Forum (qui réunit autorités et navigateurs) a décidé en 2025 de réduire progressivement la durée maximale des certificats publics, jusqu'à 47 jours à l'horizon 2029. L'automatisation devient donc indispensable.</div>
+<div class="box savoir"><span class="t">Quand une AC est piratée</span>En 2011, l'autorité néerlandaise DigiNotar a été piratée et de faux certificats (notamment pour des domaines de Google) ont été émis. Les navigateurs ont retiré sa racine de leurs magasins, et l'entreprise a fait faillite. La confiance dans une AC est tout ou rien.</div>
+<h2>16.5 Les certificats auto-signés</h2>
+<p>En TP ou sur un réseau interne, on crée souvent des certificats <b>auto-signés</b> (signés par leur propre clé). Le chiffrement fonctionne, mais aucune autorité ne garantit l'identité : le navigateur affiche un avertissement. En production, ou si on ne contrôle pas les postes clients, il faut un certificat d'une AC reconnue ou de la PKI de l'entreprise.</p>
+<div class="box tp"><span class="t">En pratique</span>
+<pre># Créer un certificat auto-signé valable 365 jours
+$ openssl req -x509 -newkey rsa:3072 -nodes -keyout cle.pem -out cert.pem \
+      -days 365 -subj "/CN=serveur.ciel.local"
+# Lire le contenu d'un certificat
+$ openssl x509 -in cert.pem -text -noout
+# Voir la chaîne de certificats d'un site réel
+$ openssl s_client -connect www.wikipedia.org:443 -showcerts
+# Créer une demande de certificat (CSR) pour une vraie AC
+$ openssl req -new -key cle.pem -out demande.csr -subj "/CN=www.monsite.fr"</pre></div>
+<div class="box retenir"><span class="t">À retenir</span>Le certificat lie une identité à une clé publique grâce à la signature d'une autorité de confiance. C'est lui qui empêche l'attaque de l'homme du milieu dans HTTPS.</div>
+
+<h1><span class="part">Partie 4 – Chapitre 17</span><br>TLS 1.3 et HTTPS pas à pas</h1>
+<h2>17.1 Un peu d'histoire</h2>
+<table><tr><th>Version</th><th>Année</th><th>Statut</th></tr>
+<tr><td>SSL 2.0 et 3.0</td><td>1995 – 1996</td><td>Cassées, interdites (attaque POODLE sur SSL 3.0 en 2014)</td></tr>
+<tr><td>TLS 1.0 et 1.1</td><td>1999 – 2006</td><td>Officiellement obsolètes depuis 2021</td></tr>
+<tr><td>TLS 1.2</td><td>2008</td><td>Encore acceptable si bien configurée</td></tr>
+<tr><td><b>TLS 1.3</b></td><td>2018</td><td><b>Recommandée</b> : plus simple, plus rapide, plus sûre</td></tr></table>
+<p>On dit encore souvent « certificat SSL » par habitude, mais le protocole utilisé aujourd'hui est <b>TLS</b>. <b>HTTPS</b>, c'est simplement HTTP transporté à l'intérieur de TLS, sur le port 443.</p>
+<h2>17.2 L'idée générale : un mariage hybride</h2>
+<ul><li><b>Phase 1, la poignée de main</b> (<i>handshake</i>) : grâce à l'asymétrique, le client vérifie l'identité du serveur, et les deux fabriquent ensemble une clé de session (ECDHE).</li>
+<li><b>Phase 2, les données</b> : toutes les pages, images et requêtes sont chiffrées en symétrique (AES-GCM ou ChaCha20-Poly1305) avec cette clé de session.</li></ul>
+<div class="box analogie"><span class="t">Analogie</span>Deux agents secrets se rencontrent. D'abord, ils vérifient leurs papiers d'identité et conviennent d'un code secret à voix basse (poignée de main, lente mais sûre). Ensuite, toute leur conversation se fait dans ce code, rapidement (échange de données en symétrique).</div>
+<h2>17.3 La poignée de main TLS 1.3, étape par étape</h2>
+<pre>  Client (navigateur)                                   Serveur
+  ─────────────────────────────────────────────────────────────────
+  1. ClientHello ─────────────────────────────────────►
+     "Je parle TLS 1.3, voici les algorithmes que je connais,
+      et ma part de l'échange de clés (ECDHE)"
+
+                         ◄───────────────────────────── 2. ServerHello
+                            "Je choisis AES-256-GCM, voici ma part ECDHE"
+                            → les deux calculent la même clé de session
+                         ◄───────────────────────────── 3. Certificat
+                         ◄───────────────────────────── 4. CertificateVerify
+                            (signature prouvant que le serveur possède
+                             la clé privée du certificat)
+                         ◄───────────────────────────── 5. Finished
+
+  6. Le client vérifie le certificat (chaîne, nom, dates) et la signature
+  7. Finished ────────────────────────────────────────►
+  ═══════════ Données applicatives chiffrées (AES-GCM / ChaCha20) ═══════════</pre>
+<p>En TLS 1.3, tout cela tient en <b>un seul aller-retour</b> réseau, contre deux en TLS 1.2. Dès l'étape 2, tout le reste (y compris le certificat) est déjà chiffré.</p>
+<h2>17.4 Les suites cryptographiques de TLS 1.3</h2>
+<p>TLS 1.3 a fait le ménage : seules cinq suites existent, toutes de type AEAD. Les trois principales sont <code>TLS_AES_128_GCM_SHA256</code>, <code>TLS_AES_256_GCM_SHA384</code> et <code>TLS_CHACHA20_POLY1305_SHA256</code>. L'échange de clés est toujours éphémère : la confidentialité persistante est garantie.</p>
+<h2>17.5 Ce que HTTPS protège… et ne protège pas</h2>
+<table><tr><th>Protégé</th><th>Non protégé</th></tr>
+<tr><td>Le contenu des pages, formulaires, mots de passe, cookies</td><td>L'adresse IP du serveur contacté</td></tr>
+<tr><td>Le chemin exact de l'URL (/compte/virement?…)</td><td>Le nom du site, souvent visible en clair dans le ClientHello (champ SNI), même si une extension de chiffrement (ECH) se déploie</td></tr>
+<tr><td>L'intégrité des échanges</td><td>L'honnêteté du site lui-même</td></tr></table>
+<div class="box piege"><span class="t">Attention, piège</span>Le cadenas prouve que la connexion est chiffrée et que vous parlez bien au site dont le nom figure dans la barre d'adresse. Il ne prouve <b>pas</b> que le site est honnête : la majorité des sites d'hameçonnage ont aujourd'hui un certificat valide. Vérifiez toujours le nom de domaine.</div>
+<div class="box savoir"><span class="t">HSTS</span>Un site peut demander au navigateur, via l'en-tête <code>Strict-Transport-Security</code>, de toujours utiliser HTTPS pour lui à l'avenir. Cela empêche un attaquant de forcer une connexion en HTTP simple.</div>
+<div class="box tp"><span class="t">En pratique</span>
+<pre>$ openssl s_client -connect www.wikipedia.org:443 -tls1_3
+   → observez "Protocol: TLSv1.3" et "Cipher: TLS_AES_..."
+$ curl -v https://www.wikipedia.org 2>&amp;1 | grep -E "SSL|TLS|subject|issuer"
+Wireshark : filtre "tls.handshake.type == 1" pour voir les ClientHello
+            et lire le nom du site dans l'extension server_name</pre></div>
+<div class="box retenir"><span class="t">À retenir</span>TLS = asymétrique pour authentifier et s'accorder sur une clé, puis symétrique pour chiffrer les données. TLS 1.3 impose des algorithmes modernes et la confidentialité persistante.</div>
+
+<h1><span class="part">Partie 4 – Chapitre 18</span><br>SSH, VPN, Wi-Fi, disques et e-mail</h1>
+<h2>18.1 SSH : administrer à distance en sécurité</h2>
+<p>SSH (port 22) a remplacé Telnet, qui transmettait tout en clair, mots de passe compris. Il chiffre la session et authentifie le serveur comme l'utilisateur.</p>
+<ul><li><b>Authentification du serveur</b> : à la première connexion, SSH affiche l'<b>empreinte</b> de la clé du serveur et vous demande de la valider. Elle est ensuite mémorisée dans <code>~/.ssh/known_hosts</code>.</li>
+<li><b>Authentification de l'utilisateur</b> : par mot de passe ou, bien mieux, par <b>paire de clés</b>. Votre clé publique est déposée dans <code>~/.ssh/authorized_keys</code> sur le serveur.</li></ul>
+<div class="box piege"><span class="t">Attention, piège</span>Le message « WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED! » signifie que la clé du serveur a changé. C'est soit une réinstallation légitime, soit une attaque de l'homme du milieu. Ne le contournez jamais sans avoir vérifié avec l'administrateur.</div>
+<div class="box tp"><span class="t">En pratique</span>
+<pre>$ ssh-keygen -t ed25519 -C "etudiant@ciel"
+$ ssh-copy-id etudiant@192.168.1.50
+$ ssh etudiant@192.168.1.50
+# Puis, sur le serveur, dans /etc/ssh/sshd_config :
+#   PasswordAuthentication no
+#   PermitRootLogin no</pre></div>
+<h2>18.2 Les VPN : un tunnel chiffré</h2>
+<p>Un VPN crée un <b>tunnel chiffré</b> entre deux points (un télétravailleur et son entreprise, ou deux sites distants) à travers Internet.</p>
+<div class="box analogie"><span class="t">Analogie</span>Un VPN, c'est un tunnel opaque creusé sous une route publique : les voitures (vos paquets) circulent dessous sans que personne en surface ne puisse voir qui elles transportent ni où elles vont exactement.</div>
+<table><tr><th>Technologie</th><th>Principe</th><th>Ports habituels</th></tr>
+<tr><td><b>IPsec</b></td><td>Fonctionne au niveau IP. IKEv2 négocie les clés ; ESP chiffre les paquets. Très répandu entre sites et sur les pare-feux.</td><td>UDP 500 et 4500, protocole ESP (50)</td></tr>
+<tr><td><b>OpenVPN</b></td><td>S'appuie sur TLS, très configurable</td><td>UDP 1194 (par défaut)</td></tr>
+<tr><td><b>WireGuard</b></td><td>Moderne et minimaliste (environ 4 000 lignes de code), utilise ChaCha20-Poly1305 et Curve25519</td><td>UDP 51820 (habituel)</td></tr></table>
+<h2>18.3 Le Wi-Fi</h2>
+<table><tr><th>Norme</th><th>Chiffrement</th><th>Statut</th></tr>
+<tr><td>WEP</td><td>RC4</td><td><b>Cassé</b> : la clé se retrouve en quelques minutes</td></tr>
+<tr><td>WPA (TKIP)</td><td>RC4 amélioré</td><td>Obsolète</td></tr>
+<tr><td>WPA2-Personnel (PSK)</td><td>AES-CCMP</td><td>Acceptable avec une longue phrase de passe. Un attaquant qui capture la « poignée de main en 4 temps » peut tester des mots de passe hors ligne. Vulnérabilité KRACK corrigée en 2017.</td></tr>
+<tr><td><b>WPA3-Personnel (SAE)</b></td><td>AES</td><td><b>Recommandé</b> : résiste aux attaques par dictionnaire hors ligne, confidentialité persistante</td></tr>
+<tr><td>WPA2/WPA3-Entreprise</td><td>AES + 802.1X (serveur RADIUS)</td><td>Chaque utilisateur s'authentifie avec ses propres identifiants ou son certificat</td></tr></table>
+<h2>18.4 Le chiffrement des données « au repos »</h2>
+<p>On distingue le chiffrement <b>en transit</b> (TLS, SSH, VPN, Wi-Fi) et le chiffrement <b>au repos</b> (données stockées). Si un ordinateur portable est volé, seul le chiffrement du disque protège les données.</p>
+<ul><li><b>BitLocker</b> (Windows) : AES (mode XTS), clé protégée par la puce TPM, avec une clé de récupération à conserver précieusement.</li>
+<li><b>LUKS</b> (Linux), <b>FileVault</b> (macOS), chiffrement natif d'Android et d'iOS.</li></ul>
+<div class="box piege"><span class="t">Attention, piège</span>Clé de récupération BitLocker perdue + TPM défaillant = données perdues définitivement. La cryptographie ne fait pas d'exception, même pour le propriétaire légitime. Le chiffrement impose une gestion rigoureuse des clés.</div>
+<h2>18.5 L'e-mail et les messageries</h2>
+<ul><li><b>Entre serveurs de messagerie</b> : STARTTLS chiffre le transport, mais les messages restent lisibles sur les serveurs.</li>
+<li><b>De bout en bout</b> : <b>S/MIME</b> (basé sur des certificats X.509, courant en entreprise) ou <b>OpenPGP/GPG</b> (basé sur une « toile de confiance » entre utilisateurs).</li>
+<li><b>Messageries</b> : Signal, WhatsApp et d'autres utilisent le protocole Signal, avec chiffrement de bout en bout et renouvellement permanent des clés.</li></ul>
+<div class="box tp"><span class="t">En pratique (GPG)</span>
+<pre>$ gpg --full-generate-key
+$ gpg --armor --export moi@exemple.fr > ma_cle_publique.asc
+$ gpg --encrypt --recipient ami@exemple.fr rapport.pdf     # chiffrer pour un ami
+$ gpg --decrypt rapport.pdf.gpg > rapport.pdf
+$ gpg --sign --armor note.txt                              # signer</pre></div>
+<div class="box retenir"><span class="t">À retenir</span>La même boîte à outils (AES, ECDHE, signatures, certificats) se retrouve partout : seuls l'emballage et le protocole changent. Les maîtriser, c'est comprendre SSH, les VPN, le Wi-Fi et HTTPS d'un seul coup.</div>
+
+<h2>Récapitulatif de la partie 4</h2>
+<table><tr><th>Notion</th><th>L'idée en une phrase</th></tr>
+<tr><td>Certificat X.509</td><td>Carte d'identité numérique : lie un nom à une clé publique, signée par une AC</td></tr>
+<tr><td>Chaîne de confiance</td><td>Racine → intermédiaire → serveur ; les racines sont préinstallées</td></tr>
+<tr><td>PKI</td><td>Organisation complète de gestion des certificats (émission, renouvellement, révocation)</td></tr>
+<tr><td>CSR</td><td>Demande de certificat contenant la clé publique et l'identité</td></tr>
+<tr><td>TLS 1.3</td><td>ECDHE + certificat pour la poignée de main, puis AES-GCM / ChaCha20 pour les données</td></tr>
+<tr><td>HTTPS</td><td>HTTP dans TLS (port 443) ; le cadenas ne prouve pas l'honnêteté du site</td></tr>
+<tr><td>SSH</td><td>Administration chiffrée (port 22) ; privilégier les clés Ed25519</td></tr>
+<tr><td>VPN</td><td>Tunnel chiffré : IPsec, OpenVPN, WireGuard</td></tr>
+<tr><td>Wi-Fi</td><td>WEP cassé ; WPA2 acceptable ; WPA3 recommandé</td></tr>
+<tr><td>Chiffrement au repos</td><td>BitLocker, LUKS, FileVault ; conserver la clé de récupération</td></tr>
+<tr><td>E-mail</td><td>STARTTLS pour le transport ; S/MIME ou GPG pour le bout en bout</td></tr></table>
+<p class="small">Exercices associés : série 13 (annexe C). Prochaine étape : Partie 5 – Attaques et avenir.</p>
+</body></html>

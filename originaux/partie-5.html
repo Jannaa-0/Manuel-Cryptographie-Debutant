@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Manuel d'initiation à la cryptographie – Partie 5</title>
+<style>
+@page{size:A4;margin:22mm 18mm;@bottom-center{content:"Manuel d'initiation à la cryptographie – page " counter(page);font-size:8.5pt;color:#888}}
+@page:first{@bottom-center{content:none}}
+body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:10.5pt;line-height:1.55;color:#222;max-width:820px;margin:auto;padding:0 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{color:#c8102e;font-size:21pt;border-bottom:3px solid #c8102e;padding-bottom:6px;page-break-before:always;margin-top:0}
+h2{color:#c8102e;font-size:14.5pt;margin-top:22px}
+h3{font-size:12pt;color:#333;margin-bottom:4px}
+.cover{text-align:center;padding-top:170px}
+.cover h1{border:none;font-size:30pt;page-break-before:avoid}
+.cover .sub{font-size:15pt;color:#555}
+.cover .meta{margin-top:120px;color:#777}
+.part{color:#888;text-transform:uppercase;letter-spacing:2px;font-size:9.5pt;margin:0}
+.box{border-left:5px solid;padding:8px 12px;margin:12px 0;border-radius:4px;page-break-inside:avoid}
+.box .t{display:block;font-weight:bold;margin-bottom:4px}
+.analogie{border-color:#2e7d32;background:#eef7ee}.analogie .t{color:#2e7d32}
+.retenir{border-color:#c8102e;background:#fdecee}.retenir .t{color:#c8102e}
+.piege{border-color:#ef6c00;background:#fff4e5}.piege .t{color:#ef6c00}
+.tp{border-color:#1565c0;background:#eaf2fc}.tp .t{color:#1565c0}
+.savoir{border-color:#6a1b9a;background:#f4ecf8}.savoir .t{color:#6a1b9a}
+table{border-collapse:collapse;width:100%;margin:10px 0;page-break-inside:avoid;font-size:9.5pt}
+th{background:#c8102e;color:#fff;padding:6px;text-align:left}
+td{border:1px solid #ddd;padding:6px;vertical-align:top}
+tr:nth-child(even) td{background:#fafafa}
+code{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:9pt;background:#f1f1f1;padding:1px 4px;border-radius:3px}
+pre{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:8.8pt;background:#1e1e1e;color:#e6e6e6;padding:10px;border-radius:4px;white-space:pre-wrap;page-break-inside:avoid}
+.small{font-size:9pt;color:#666}
+</style></head><body>
+
+<div class="cover">
+<p class="part">Cybersécurité – Niveau débutant</p>
+<h1>Manuel d'initiation<br>à la cryptographie</h1>
+<p class="sub">Comprendre comment on protège l'information,<br>du code de César jusqu'au HTTPS</p>
+<p class="meta">Partie 5 : Attaques et avenir<br>Chapitres 19 à 21<br>Version 2.0 – Décembre 2026</p>
+</div>
+
+<h1><span class="part">Partie 5 – Chapitre 19</span><br>Les grandes familles d'attaques</h1>
+<p>Les algorithmes modernes comme l'AES sont rarement cassés « mathématiquement ». Les attaquants visent presque toujours les points faibles autour : les mots de passe, l'implémentation, la configuration, l'humain.</p>
+<div class="box analogie"><span class="t">Analogie</span>Un cambrioleur face à une porte blindée ne perce pas le blindage : il passe par la fenêtre restée ouverte, trouve la clé cachée sous le paillasson ou se fait passer pour le plombier. En cryptographie, c'est pareil : l'algorithme est la porte blindée, et l'attaquant cherche la fenêtre.</div>
+<h2>19.1 Panorama des attaques</h2>
+<table><tr><th>Attaque</th><th>Principe</th><th>Parade</th></tr>
+<tr><td><b>Force brute</b></td><td>Essayer toutes les clés ou tous les mots de passe possibles</td><td>Clés longues (128 bits et plus), mots de passe longs, limitation du nombre d'essais</td></tr>
+<tr><td><b>Dictionnaire</b></td><td>Essayer des listes de mots de passe courants ou déjà fuités</td><td>Mots de passe uniques et longs, phrases de passe, gestionnaire de mots de passe</td></tr>
+<tr><td><b>Tables arc-en-ciel</b></td><td>Utiliser des tables d'empreintes précalculées</td><td>Sel unique par utilisateur</td></tr>
+<tr><td><b>Credential stuffing</b></td><td>Réutiliser des identifiants volés sur un site pour en attaquer d'autres</td><td>Un mot de passe différent par site, authentification multifacteur (MFA)</td></tr>
+<tr><td><b>Homme du milieu</b> (MITM)</td><td>S'intercaler dans une communication (usurpation ARP, faux point d'accès Wi-Fi, faux DNS)</td><td>Authentification par certificats, HSTS, vigilance face aux alertes de certificat</td></tr>
+<tr><td><b>Rétrogradation</b> (<i>downgrade</i>)</td><td>Forcer l'utilisation d'une ancienne version faible du protocole</td><td>Désactiver SSL et TLS 1.0/1.1, n'autoriser que des suites modernes</td></tr>
+<tr><td><b>Canaux auxiliaires</b></td><td>Déduire une clé en mesurant le temps de calcul, la consommation électrique, les émissions… (les failles processeur Spectre et Meltdown, en 2018, en sont des cousines)</td><td>Implémentations « à temps constant », mises à jour, matériel sécurisé</td></tr>
+<tr><td><b>Bugs d'implémentation</b></td><td>Exploiter une erreur de programmation. Heartbleed (OpenSSL, 2014) permettait de lire la mémoire du serveur, clés privées comprises.</td><td>Bibliothèques reconnues et à jour, gestion des correctifs</td></tr>
+<tr><td><b>Mauvais hasard</b></td><td>Prédire les clés, nonces ou IV (chapitre 15)</td><td>Générateur cryptographiquement sûr</td></tr>
+<tr><td><b>Ingénierie sociale</b></td><td>Obtenir le secret en manipulant une personne (hameçonnage, faux support informatique)</td><td>Sensibilisation, MFA résistant à l'hameçonnage (clés FIDO2)</td></tr></table>
+
+<h2>19.2 Zoom sur trois attaques à bien comprendre</h2>
+<h3>L'attaque par dictionnaire</h3>
+<p>Les humains choisissent des mots de passe prévisibles : prénoms, dates, mots du dictionnaire, « azerty », « 123456 », ou un mot suivi de l'année en cours. Les attaquants disposent de listes de centaines de millions de mots de passe réels issus de fuites de données. Ils testent ces listes en priorité, avec des variantes automatiques (majuscule au début, chiffres à la fin, « a » remplacé par « @ »).</p>
+<div class="box piege"><span class="t">Attention, piège</span>« P@ssw0rd2026! » paraît complexe, mais il fait partie des premières variantes testées par les outils d'attaque. Une phrase de passe longue et aléatoire (par exemple quatre ou cinq mots tirés au hasard) est bien plus solide et plus facile à retenir.</div>
+<h3>L'homme du milieu sur un réseau local</h3>
+<p>Sur un réseau local, l'attaquant envoie de fausses réponses ARP pour faire croire aux machines que son adresse MAC est celle de la passerelle (« usurpation ARP »). Tout le trafic passe alors par lui. Si les échanges sont en HTTP, il lit tout. En HTTPS, il ne peut que présenter un faux certificat, ce qui déclenche une alerte dans le navigateur.</p>
+<h3>Les canaux auxiliaires</h3>
+<p>Un algorithme peut être mathématiquement parfait mais « bavard » physiquement. Si le calcul prend un peu plus de temps quand un bit de la clé vaut 1, un attaquant qui mesure précisément le temps de réponse peut reconstituer la clé bit par bit. C'est pourquoi les bibliothèques sérieuses utilisent des implémentations « à temps constant ».</p>
+<div class="box analogie"><span class="t">Analogie</span>Un perceur de coffre qui écoute les « clics » de la molette avec un stéthoscope n'a pas besoin de connaître la combinaison : il l'entend.</div>
+
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>Les cryptographes parlent avec humour de « cryptanalyse au tuyau de plomb » : plutôt que de casser une clé de 4 096 bits, il est souvent plus simple de menacer ou de tromper la personne qui la connaît. La sécurité d'un système dépend de son maillon le plus faible.</div>
+<div class="box tp"><span class="t">En TP (environnement autorisé uniquement)</span>Des outils comme <b>hashcat</b> ou <b>John the Ripper</b> montrent combien un mot de passe court tombe vite face à un hash rapide. Faites l'expérience sur une empreinte que vous avez créée vous-même : un mot de passe de 6 caractères haché en MD5 tombe en quelques secondes ; une phrase de passe de 5 mots stockée avec Argon2id résiste.</div>
+<div class="box piege"><span class="t">Rappel d'éthique</span>Utiliser ces outils contre un système sans autorisation écrite est un délit (article 323-1 du Code pénal). En entreprise, un test d'intrusion se fait toujours dans un cadre contractuel précis.</div>
+<div class="box retenir"><span class="t">À retenir</span>On casse rarement l'algorithme : on contourne la cryptographie. Les mots de passe, l'implémentation, la configuration et l'humain sont les vraies cibles.</div>
+<p class="small">Exercices associés : série 14 (annexe C).</p>
+
+<h1><span class="part">Partie 5 – Chapitre 20</span><br>Bonnes pratiques et recommandations</h1>
+<h2>20.1 Les algorithmes : à utiliser et à éviter</h2>
+<table><tr><th>Usage</th><th>À utiliser</th><th>À éviter</th></tr>
+<tr><td>Chiffrement symétrique</td><td>AES-128/256 en GCM, ChaCha20-Poly1305</td><td>DES, 3DES, RC4, mode ECB</td></tr>
+<tr><td>Asymétrique</td><td>RSA ≥ 3 072 bits (2 048 minimum), ECC (P-256, Curve25519, Ed25519)</td><td>RSA 1 024 bits</td></tr>
+<tr><td>Échange de clés</td><td>ECDHE (X25519), DHE ≥ 2 048 bits, hybride post-quantique</td><td>Échange de clés RSA statique (sans confidentialité persistante)</td></tr>
+<tr><td>Hachage</td><td>SHA-256, SHA-384, SHA-512, SHA-3</td><td>MD5, SHA-1</td></tr>
+<tr><td>Mots de passe</td><td>Argon2id, bcrypt, scrypt, PBKDF2 (avec sel)</td><td>Stockage en clair, MD5, SHA-256 seul</td></tr>
+<tr><td>Protocoles</td><td>TLS 1.3 (ou TLS 1.2 bien configurée), SSH v2, WPA3, IKEv2</td><td>SSL, TLS 1.0/1.1, Telnet, FTP, WEP</td></tr></table>
+<h2>20.2 Les dix règles d'or</h2>
+<ol><li><b>Ne jamais inventer son propre algorithme</b> ni son propre protocole.</li>
+<li><b>Utiliser des bibliothèques reconnues et à jour</b> (OpenSSL, libsodium, la bibliothèque « cryptography » en Python…).</li>
+<li><b>Protéger les clés privées</b> : droits restreints, phrase de passe, carte à puce, HSM.</li>
+<li><b>Prévoir la gestion des clés</b> : génération, stockage, renouvellement, révocation, sauvegarde des clés de récupération.</li>
+<li><b>Chiffrer en transit et au repos.</b></li>
+<li><b>Hacher les mots de passe avec sel et fonction lente</b>, et activer l'authentification multifacteur.</li>
+<li><b>Utiliser un générateur aléatoire cryptographique.</b></li>
+<li><b>Désactiver les protocoles et algorithmes obsolètes.</b></li>
+<li><b>Prendre les alertes de certificat au sérieux.</b></li>
+<li><b>Être « crypto-agile »</b> : pouvoir changer d'algorithme facilement le jour où il le faudra.</li></ol>
+<div class="box analogie"><span class="t">Analogie</span>La « crypto-agilité », c'est comme une maison dont on peut changer les serrures en dix minutes, sans refaire les portes. Le jour où un modèle de serrure est cassé, on le remplace rapidement au lieu de devoir reconstruire la maison.</div>
+
+<h2>20.3 Les bonnes pratiques pour l'utilisateur</h2>
+<table><tr><th>Bonne pratique</th><th>Pourquoi</th></tr>
+<tr><td>Un mot de passe unique et long par service</td><td>Une fuite sur un site ne compromet pas les autres (contre le credential stuffing)</td></tr>
+<tr><td>Un gestionnaire de mots de passe</td><td>Il génère et retient des mots de passe aléatoires ; on ne retient qu'une seule phrase de passe maîtresse</td></tr>
+<tr><td>L'authentification multifacteur (MFA)</td><td>Un mot de passe volé ne suffit plus ; les clés physiques FIDO2 résistent même à l'hameçonnage</td></tr>
+<tr><td>Les mises à jour régulières</td><td>Elles corrigent les failles d'implémentation (type Heartbleed)</td></tr>
+<tr><td>Le chiffrement du disque des appareils mobiles</td><td>Un ordinateur ou un téléphone volé ne livre pas ses données</td></tr>
+<tr><td>La vérification du nom de domaine avant de saisir un mot de passe</td><td>Le cadenas seul ne protège pas de l'hameçonnage</td></tr></table>
+
+<h2>20.4 Les bonnes pratiques pour l'administrateur</h2>
+<ul><li><b>Inventorier</b> les certificats, leurs dates d'expiration et les algorithmes utilisés sur le parc.</li>
+<li><b>Automatiser</b> le renouvellement des certificats (protocole ACME).</li>
+<li><b>Tester</b> régulièrement la configuration TLS des serveurs exposés avec des outils d'audit (testssl.sh, par exemple).</li>
+<li><b>Désactiver</b> l'authentification SSH par mot de passe et la connexion directe en root.</li>
+<li><b>Séparer</b> les rôles : la personne qui administre les clés n'est pas forcément celle qui les utilise.</li>
+<li><b>Journaliser</b> l'utilisation des clés sensibles et conserver les journaux (critère de Preuve du DICP).</li>
+<li><b>Sauvegarder</b> les clés de récupération (BitLocker, PKI) dans un endroit sûr et distinct.</li></ul>
+
+<h2>20.5 Les références officielles</h2>
+<p>En France, l'<b>ANSSI</b> (Agence nationale de la sécurité des systèmes d'information) publie sur <b>cyber.gouv.fr</b> des guides de recommandations : choix des algorithmes cryptographiques, configuration de TLS, sécurisation de SSH, mots de passe et authentification. Elle certifie aussi des produits de sécurité (par exemple, le gestionnaire de mots de passe KeePass a obtenu une certification de sécurité de premier niveau, dite CSPN). Les recommandations évoluent : vérifiez toujours la version la plus récente des guides.</p>
+<div class="box retenir"><span class="t">À retenir</span>La bonne cryptographie est rarement une question d'algorithme exotique. C'est une question de choix standards, d'implémentations éprouvées, de mises à jour et d'une gestion rigoureuse des clés.</div>
+
+<h1><span class="part">Partie 5 – Chapitre 21</span><br>L'ordinateur quantique et la cryptographie post-quantique</h1>
+<h2>21.1 L'ordinateur quantique, en deux mots</h2>
+<p>Un ordinateur classique manipule des bits (0 ou 1). Un ordinateur quantique manipule des <b>qubits</b>, qui exploitent les lois de la physique quantique (superposition, intrication). Pour certains problèmes très précis, il pourrait être incomparablement plus rapide qu'un ordinateur classique.</p>
+<div class="box analogie"><span class="t">Analogie</span>Pour sortir d'un labyrinthe, un ordinateur classique essaie les chemins un par un. Un ordinateur quantique, grâce à des interférences entre possibilités, peut faire « ressortir » la bonne réponse pour certains types de problèmes très particuliers. Attention : il n'est pas plus rapide pour tout, seulement pour certains calculs précis.</div>
+<h2>21.2 Qu'est-ce qui est menacé ?</h2>
+<table><tr><th>Algorithme quantique</th><th>Effet</th><th>Conséquence</th></tr>
+<tr><td><b>Shor</b> (1994)</td><td>Factorise les grands nombres et résout le logarithme discret efficacement</td><td><b>RSA, Diffie-Hellman et ECC seraient cassés</b> par un ordinateur quantique suffisamment puissant</td></tr>
+<tr><td><b>Grover</b> (1996)</td><td>Accélère la force brute : il divise par deux la sécurité effective des clés symétriques</td><td>AES-128 reste correct à court terme ; <b>AES-256</b> reste solide. SHA-256 et SHA-384 tiennent bon.</td></tr></table>
+<p>Aujourd'hui, aucun ordinateur quantique n'est capable de casser une vraie clé RSA ou ECC, et les estimations de date varient beaucoup selon les experts. Mais il y a urgence pour une raison simple :</p>
+<div class="box piege"><span class="t">« Récolter maintenant, déchiffrer plus tard »</span>Un attaquant peut enregistrer dès aujourd'hui des communications chiffrées et attendre de disposer d'un ordinateur quantique pour les déchiffrer. Les données qui doivent rester secrètes pendant 10, 20 ou 30 ans (secrets d'État, données de santé, propriété industrielle) sont déjà concernées.</div>
+<h2>21.3 La cryptographie post-quantique</h2>
+<p>La cryptographie <b>post-quantique</b> désigne de nouveaux algorithmes, exécutés sur des ordinateurs classiques ordinaires, mais fondés sur des problèmes mathématiques que même un ordinateur quantique ne sait pas résoudre efficacement (réseaux euclidiens, fonctions de hachage…). Après un concours public lancé en 2016, le NIST a publié en août 2024 ses premiers standards :</p>
+<table><tr><th>Standard</th><th>Nom de l'algorithme</th><th>Usage</th></tr>
+<tr><td>FIPS 203</td><td><b>ML-KEM</b> (issu de CRYSTALS-Kyber)</td><td>Échange de clés / encapsulation</td></tr>
+<tr><td>FIPS 204</td><td><b>ML-DSA</b> (issu de CRYSTALS-Dilithium)</td><td>Signatures</td></tr>
+<tr><td>FIPS 205</td><td><b>SLH-DSA</b> (issu de SPHINCS+)</td><td>Signatures fondées sur le hachage</td></tr></table>
+<p>D'autres algorithmes complètent ou complèteront cette liste (par exemple FN-DSA, issu de Falcon, et HQC, retenu en 2025 comme alternative à ML-KEM).</p>
+<div class="box savoir"><span class="t">Le saviez-vous ?</span>Le concours post-quantique du NIST a suivi exactement le principe de Kerckhoffs et le modèle du concours AES : des dizaines d'algorithmes candidats, publiés en détail, attaqués publiquement pendant des années par la communauté mondiale. Certains candidats prometteurs ont été cassés en cours de route, preuve que cette méthode fonctionne.</div>
+<h2>21.4 La transition : l'approche hybride</h2>
+<p>Ces nouveaux algorithmes sont encore jeunes. L'ANSSI, comme d'autres agences, recommande une approche <b>hybride</b> : combiner un algorithme classique éprouvé (par exemple X25519) et un algorithme post-quantique (ML-KEM). Pour casser l'ensemble, il faudrait casser les deux. Les navigateurs récents et OpenSSH utilisent déjà ce type d'échange de clés hybride par défaut.</p>
+<div class="box analogie"><span class="t">Analogie</span>L'approche hybride, c'est fermer sa porte avec deux serrures de fabricants différents : une ancienne, éprouvée depuis des décennies, et une nouvelle, conçue pour résister aux outils de demain. Le cambrioleur doit venir à bout des deux.</div>
+<h2>21.5 Que faut-il faire dès maintenant ?</h2>
+<ul><li><b>Inventorier</b> où l'on utilise RSA, ECC et Diffie-Hellman (certificats, VPN, signatures de code…).</li>
+<li><b>Identifier les données à longue durée de vie</b>, les plus exposées au risque « récolter maintenant, déchiffrer plus tard ».</li>
+<li><b>Privilégier AES-256</b> pour le chiffrement symétrique des données sensibles.</li>
+<li><b>Préparer la crypto-agilité</b> pour pouvoir basculer vers les algorithmes post-quantiques.</li>
+<li><b>Maintenir à jour</b> navigateurs, systèmes et bibliothèques, qui intègrent progressivement le post-quantique.</li></ul>
+<div class="box savoir"><span class="t">Note</span>Ce domaine évolue très vite. Les informations de ce chapitre correspondent à la date de rédaction : consultez les publications récentes du NIST et de l'ANSSI pour connaître l'état actuel.</div>
+<div class="box retenir"><span class="t">À retenir</span>Le quantique menace surtout l'asymétrique (RSA, ECC, Diffie-Hellman), beaucoup moins le symétrique (préférez AES-256). La migration vers le post-quantique, en mode hybride, a déjà commencé.</div>
+
+<h2>Récapitulatif de la partie 5</h2>
+<table><tr><th>Notion</th><th>L'idée en une phrase</th></tr>
+<tr><td>Contournement</td><td>On attaque les mots de passe, l'implémentation et l'humain plutôt que l'algorithme</td></tr>
+<tr><td>Dictionnaire / credential stuffing</td><td>Parades : mots de passe longs, uniques, gestionnaire et MFA</td></tr>
+<tr><td>Homme du milieu</td><td>Parade : certificats, HSTS, ne jamais ignorer une alerte</td></tr>
+<tr><td>Canaux auxiliaires</td><td>Le temps ou la consommation peuvent trahir une clé ; implémentations à temps constant</td></tr>
+<tr><td>Bonnes pratiques</td><td>Algorithmes standards, bibliothèques à jour, gestion rigoureuse des clés</td></tr>
+<tr><td>Crypto-agilité</td><td>Pouvoir changer d'algorithme rapidement</td></tr>
+<tr><td>Shor / Grover</td><td>Shor casse RSA, ECC et DH ; Grover affaiblit seulement le symétrique</td></tr>
+<tr><td>Récolter maintenant, déchiffrer plus tard</td><td>Les données à longue durée de vie sont déjà menacées</td></tr>
+<tr><td>Post-quantique</td><td>ML-KEM, ML-DSA, SLH-DSA ; déploiement hybride en cours</td></tr></table>
+<p class="small">Exercices associés : série 14 (annexe C). Prochaine étape : Annexes (mathématiques, TP, exercices, corrigés, glossaire, fiches mémo).</p>
+</body></html>
